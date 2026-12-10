@@ -23,6 +23,8 @@ export function SwarmReliefApp() {
   const setSimSpeed = useSwarmStore((s) => s.setSimSpeed);
   const setRightTab = useSwarmStore((s) => s.setRightTab);
   const setApprovalModalOpen = useSwarmStore((s) => s.setApprovalModalOpen);
+  const injectDisaster = useSwarmStore((s) => s.injectDisaster);
+  const approveAmberRoute = useSwarmStore((s) => s.approveAmberRoute);
   const setGuidedDemoCaption = useSwarmStore((s) => s.setGuidedDemoCaption);
   const stopGuidedDemo = useSwarmStore((s) => s.stopGuidedDemo);
 
@@ -35,15 +37,16 @@ export function SwarmReliefApp() {
 
     setSimSpeed(5);
     setGuidedDemoCaption(
-      "STEP 1/4: Swarm deployed to Hyderabad Musi corridor. Vehicles dispatching via Dijkstra."
+      "STEP 1/5: Swarm deployed to Hyderabad Musi corridor. Vehicles dispatching via Dijkstra."
     );
 
     const timers: number[] = [];
     timers.push(
       window.setTimeout(() => {
         setRightTab("fleet");
+        injectDisaster("bridge_floods");
         setGuidedDemoCaption(
-          "STEP 2/4: Musi flood expanding (t0→t180). Sensing Agent monitoring bridge risk."
+          "STEP 2/5: Bridge Floods injected! Musi bridges >0.80 risk — Routing Agent replans onto dry bypasses."
         );
       }, 3500)
     );
@@ -52,22 +55,29 @@ export function SwarmReliefApp() {
         setRightTab("demand");
         setApprovalModalOpen(true);
         setGuidedDemoCaption(
-          "STEP 3/4: Bridge risk > 0.80 triggers risk-aware reroutes & Commander Approval Gate."
+          "STEP 3/5: Commander Approval Gate triggered for amber-zone shortcut (risk 0.62)."
         );
-      }, 7500)
+      }, 7000)
     );
     timers.push(
       window.setTimeout(() => {
-        setApprovalModalOpen(false);
+        approveAmberRoute();
         setGuidedDemoCaption(
-          "STEP 4/4: Route approved. Swarm self-heals around flooded bridges to complete relief deliveries."
+          "STEP 4/5: Route approved! Swarm self-heals and outperforms naive baseline."
         );
-      }, 11000)
+      }, 10500)
+    );
+    timers.push(
+      window.setTimeout(() => {
+        setGuidedDemoCaption(
+          "STEP 5/5: Guided Demo complete — explore Swarm vs Baseline metrics or inject another disaster."
+        );
+      }, 14500)
     );
     timers.push(
       window.setTimeout(() => {
         stopGuidedDemo();
-      }, 16000)
+      }, 18500)
     );
 
     return () => timers.forEach((id) => window.clearTimeout(id));
@@ -77,6 +87,8 @@ export function SwarmReliefApp() {
     setSimSpeed,
     setRightTab,
     setApprovalModalOpen,
+    injectDisaster,
+    approveAmberRoute,
     setGuidedDemoCaption,
     stopGuidedDemo,
   ]);
