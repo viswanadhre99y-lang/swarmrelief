@@ -1,0 +1,633 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { DISASTER_ZONES, STATIC_AGENTS } from "@/data/zones";
+import { SimSpeed, useSwarmStore } from "@/store/swarmStore";
+import { HudPanel } from "@/components/hud/HudPanel";
+import { ArcReactorRing } from "@/components/hud/ArcReactorRing";
+import { RegionalMap } from "./RegionalMap";
+
+const SPEED_OPTIONS: SimSpeed[] = [1, 5, 20];
+
+function formatSimClock(simTimeMin: number): string {
+  const total = Math.max(0, Math.floor(simTimeMin));
+  const hh = String(Math.floor(total / 60)).padStart(2, "0");
+  const mm = String(total % 60).padStart(2, "0");
+  return `T+${hh}:${mm}`;
+}
+
+function vehicleStatusBadge(status: "idle" | "en_route" | "delivering") {
+  switch (status) {
+    case "en_route":
+      return {
+        label: "EN ROUTE",
+        cls: "border-[#00e5ff]/55 bg-[#00e5ff]/15 text-[#00e5ff]",
+      };
+    case "delivering":
+      return {
+        label: "DELIVERING",
+        cls: "border-[#00ff9d]/55 bg-[#00ff9d]/15 text-[#00ff9d]",
+      };
+    default:
+      return {
+        label: "IDLE",
+        cls: "border-[#c8f7ff]/30 bg-[#c8f7ff]/10 text-[#c8f7ff]/75",
+      };
+  }
+}
+
+export function RegionalCommandView() {
+  const selectedZoneId = useSwarmStore((s) => s.selectedZoneId);
+  const simSpeed = useSwarmStore((s) => s.simSpeed);
+  const simRunning = useSwarmStore((s) => s.simRunning);
+  const simTimeMin = useSwarmStore((s) => s.simTimeMin);
+  const simTick = useSwarmStore((s) => s.simTick);
+  const muted = useSwarmStore((s) => s.muted);
+  const rightTab = useSwarmStore((s) => s.rightTab);
+  const approvalModalOpen = useSwarmStore((s) => s.approvalModalOpen);
+  const lastActionNotice = useSwarmStore((s) => s.lastActionNotice);
+
+  const scenario = useSwarmStore((s) => s.scenario);
+  const depots = useSwarmStore((s) => s.depots);
+  const demandPoints = useSwarmStore((s) => s.demandPoints);
+  const vehicles = useSwarmStore((s) => s.vehicles);
+  const logs = useSwarmStore((s) => s.logs);
+
+  const selectZoneImmediate = useSwarmStore((s) => s.selectZoneImmediate);
+  const exitToGlobe = useSwarmStore((s) => s.exitToGlobe);
+  const setSimSpeed = useSwarmStore((s) => s.setSimSpeed);
+  const toggleSimRunning = useSwarmStore((s) => s.toggleSimRunning);
+  const resetScenario = useSwarmStore((s) => s.resetScenario);
+  const stepSimulation = useSwarmStore((s) => s.stepSimulation);
+  const toggleMute = useSwarmStore((s) => s.toggleMute);
+  const setRightTab = useSwarmStore((s) => s.setRightTab);
+  const setApprovalModalOpen = useSwarmStore((s) => s.setApprovalModalOpen);
+  const setLastActionNotice = useSwarmStore((s) => s.setLastActionNotice);
+
+  const zone =
+    DISASTER_ZONES.find((z) => z.id === selectedZoneId) ?? DISASTER_ZONES[0];
+
+  const [utcClock, setUtcClock] = useState("--:--:-- UTC");
+
+  useEffect(() => {
+    const update = () => {
+      setUtcClock(new Date().toISOString().slice(11, 19) + " UTC");
+    };
+    update();
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Client-side simulation tick loop (1 tick = 1 simulated minute)
+  useEffect(() => {
+    if (!simRunning) return;
+    let last = performance.now();
+    const id = window.setInterval(() => {
+      const now = performance.now();
+      const dtSec = (now - last) / 1000;
+      last = now;
+      stepSimulation(dtSec);
+    }, 50);
+
+    return () => window.clearInterval(id);
+  }, [simRunning, stepSimulation]);
+
+  const servedCount = demandPoints.filter((d) => d.status === "served").length;
+  const coveragePct = Math.round(
+    (servedCount / Math.max(1, demandPoints.length)) * 100
+  );
+  const enRouteCount = vehicles.filter((v) => v.status === "en_route").length;
+  const deliveringCount = vehicles.filter((v) => v.status === "delivering").length;
+
+  return (
+    <div className="flex min-h-screen lg:h-screen w-full flex-col gap-2.5 p-2.5 overflow-x-hidden lg:overflow-hidden">
+      {/* TOP BAR */}
+      <motion.header
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="hud-glass relative z-20 flex flex-wrap items-center justify-between gap-2.5 rounded-[4px] px-3.5 py-2"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <ArcReactorRing size={34} />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-display text-sm font-bold tracking-[0.16em] text-[#00e5ff] uppercase">
+                SWARMRELIEF
+              </span>
+              <span className="text-[#00e5ff]/45">/</span>
+              <h1 className="font-display text-xs sm:text-sm font-semibold tracking-wider text-[#c8f7ff] uppercase truncate">
+                {scenario.name}
+              </h1>
+            </div>
+            <p className="font-mono text-[10px] text-[#c8f7ff]/70 truncate">
+              {scenario.corridor.toUpperCase()} • {scenario.depots.length} DEPOTS •{" "}
+              {scenario.demandPoints.length} DEMAND • {scenario.vehicles.length} FLEET
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+          {/* Sim Clock */}
+          <span
+            aria-label="Simulation clock"
+            className="rounded-[2px] border border-[#00ff9d]/45 bg-[#02060d]/85 px-2.5 py-1 font-bold text-[#00ff9d]"
+          >
+            SIM {formatSimClock(simTimeMin)} (TICK {simTick})
+          </span>
+
+          {/* Play / Pause Button */}
+          <button
+            type="button"
+            onClick={toggleSimRunning}
+            aria-label={simRunning ? "Pause simulation" : "Play simulation"}
+            aria-pressed={simRunning}
+            className={`rounded-[2px] border px-2.5 py-1 font-bold tracking-wider transition-colors cursor-pointer ${
+              simRunning
+                ? "border-[#ffb300]/65 bg-[#ffb300]/15 text-[#ffb300] hover:bg-[#ffb300]/25"
+                : "border-[#00ff9d]/65 bg-[#00ff9d]/15 text-[#00ff9d] hover:bg-[#00ff9d]/25"
+            }`}
+          >
+            {simRunning ? "PAUSE" : "PLAY"}
+          </button>
+
+          {/* Sim Speed Control */}
+          <div
+            className="flex items-center rounded-[2px] border border-[#00e5ff]/30 bg-[#02060d]/80 p-0.5"
+            role="group"
+            aria-label="Simulation speed control"
+          >
+            {SPEED_OPTIONS.map((spd) => (
+              <button
+                key={spd}
+                type="button"
+                onClick={() => setSimSpeed(spd)}
+                aria-label={`Set simulation speed to ${spd}x`}
+                aria-pressed={simSpeed === spd}
+                className={`px-2 py-0.5 text-[11px] rounded-[2px] transition-colors cursor-pointer ${
+                  simSpeed === spd
+                    ? "bg-[#00e5ff]/25 text-[#00e5ff] font-bold"
+                    : "text-[#c8f7ff]/65 hover:text-[#c8f7ff]"
+                }`}
+              >
+                {spd}x
+              </button>
+            ))}
+          </div>
+
+          {/* Reset Scenario */}
+          <button
+            type="button"
+            onClick={resetScenario}
+            aria-label="Reset scenario"
+            className="rounded-[2px] border border-[#00e5ff]/35 bg-[#02060d]/80 px-2.5 py-1 text-[#c8f7ff] hover:border-[#00e5ff] hover:text-[#00e5ff] transition-colors cursor-pointer"
+          >
+            RESET
+          </button>
+
+          {/* Scenario Dropdown */}
+          <label className="flex items-center gap-1.5 rounded-[2px] border border-[#00e5ff]/30 bg-[#02060d]/85 px-2 py-1 text-[#c8f7ff]">
+            <span className="text-[10px] text-[#00e5ff] tracking-wider">SCENARIO</span>
+            <select
+              aria-label="Select disaster scenario"
+              value={zone.id}
+              onChange={(e) => selectZoneImmediate(e.target.value)}
+              className="bg-transparent text-[11px] text-[#c8f7ff] outline-none cursor-pointer"
+            >
+              {DISASTER_ZONES.map((z) => (
+                <option key={z.id} value={z.id} className="bg-[#02060d] text-[#c8f7ff]">
+                  {z.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {/* UTC Clock */}
+          <span
+            aria-label="UTC clock"
+            className="hidden xl:inline-block rounded-[2px] border border-[#00e5ff]/25 bg-[#02060d]/80 px-2 py-1 text-[#00e5ff]"
+          >
+            {utcClock}
+          </span>
+
+          {/* Mute Toggle */}
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute HUD audio" : "Mute HUD audio"}
+            aria-pressed={!muted}
+            className={`rounded-[2px] border px-2 py-1 transition-colors cursor-pointer ${
+              muted
+                ? "border-[#00e5ff]/30 bg-[#02060d]/80 text-[#c8f7ff]/70 hover:text-[#00e5ff]"
+                : "border-[#00ff9d]/50 bg-[#00ff9d]/15 text-[#00ff9d]"
+            }`}
+          >
+            {muted ? "MUTE" : "AUDIO"}
+          </button>
+
+          {/* Exit to Globe */}
+          <button
+            type="button"
+            onClick={exitToGlobe}
+            aria-label="Exit to Globe"
+            className="rounded-[2px] border border-[#00e5ff]/60 bg-[#00e5ff]/15 px-3 py-1 font-bold tracking-wider text-[#00e5ff] hover:bg-[#00e5ff]/25 transition-colors cursor-pointer"
+          >
+            EXIT TO GLOBE
+          </button>
+        </div>
+      </motion.header>
+
+      {/* MIDDLE 3-COLUMN GRID: Left Agent Roster | Center Map | Right Tabs */}
+      <div className="grid flex-1 grid-cols-1 lg:grid-cols-[265px_1fr_335px] gap-2.5 min-h-0">
+        {/* LEFT PANEL: Agent Roster */}
+        <HudPanel
+          title="Agent Roster"
+          badge="6/6 ONLINE"
+          direction="left"
+          delay={0.08}
+          className="flex flex-col min-h-0"
+          bodyClassName="flex-1 overflow-y-auto hud-scroll p-2.5 space-y-2"
+        >
+          {STATIC_AGENTS.map((agent) => {
+            const dynamicTask =
+              agent.id === "routing"
+                ? `Active Dijkstra paths: ${enRouteCount} en route`
+                : agent.id === "dispatch"
+                  ? `${enRouteCount} en route • ${deliveringCount} delivering`
+                  : agent.id === "demand"
+                    ? `${servedCount}/${demandPoints.length} demand points served`
+                    : agent.task;
+
+            return (
+              <div
+                key={agent.id}
+                className="rounded-[3px] border border-[#00e5ff]/22 bg-[#020814]/75 p-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{
+                        backgroundColor:
+                          agent.status === "ALERT" ? "#ffb300" : "#00ff9d",
+                        boxShadow:
+                          agent.status === "ALERT"
+                            ? "0 0 8px #ffb300"
+                            : "0 0 8px #00ff9d",
+                      }}
+                    />
+                    <span className="font-display text-[11px] font-bold tracking-wider text-[#c8f7ff] uppercase truncate">
+                      {agent.name}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[11px] font-bold text-[#00e5ff]">
+                    {agent.confidence}%
+                  </span>
+                </div>
+                <p className="mt-1 font-sans text-xs leading-snug text-[#c8f7ff]/75">
+                  {dynamicTask}
+                </p>
+              </div>
+            );
+          })}
+        </HudPanel>
+
+        {/* CENTER: MapLibre + Floating Controls */}
+        <HudPanel
+          direction="none"
+          delay={0.14}
+          className="relative flex flex-col min-h-[380px] lg:min-h-0 overflow-hidden"
+          bodyClassName="relative flex-1 h-full"
+        >
+          <RegionalMap
+            scenario={scenario}
+            depots={depots}
+            demandPoints={demandPoints}
+            vehicles={vehicles}
+          />
+
+          {/* Floating Metrics Widget */}
+          <div
+            aria-label="Swarm performance metrics"
+            className="hud-glass absolute top-12 left-3 z-10 w-[225px] rounded-[4px] p-2.5"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-display text-[10px] font-bold tracking-widest text-[#00e5ff] uppercase">
+                RELIEF TELEMETRY
+              </span>
+              <span className="font-mono text-[9px] text-[#00ff9d]">
+                {simRunning ? "LIVE SIM" : "PAUSED"}
+              </span>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+              <div className="rounded-[2px] border border-[#00e5ff]/20 bg-[#02060d]/75 p-1.5">
+                <div className="text-[9px] text-[#c8f7ff]/60">SERVED</div>
+                <div className="font-display text-sm font-bold text-[#00ff9d]">
+                  {servedCount}/{demandPoints.length} ({coveragePct}%)
+                </div>
+              </div>
+              <div className="rounded-[2px] border border-[#00e5ff]/20 bg-[#02060d]/75 p-1.5">
+                <div className="text-[9px] text-[#c8f7ff]/60">FLEET ACTIVE</div>
+                <div className="font-display text-sm font-bold text-[#00e5ff]">
+                  {enRouteCount + deliveringCount}/{vehicles.length}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Floating Action Buttons */}
+          <div className="absolute bottom-3 right-3 z-10 flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setApprovalModalOpen(true)}
+              aria-label="Open Commander Approval Preview"
+              className="rounded-[3px] border border-[#ffb300]/65 bg-[#02060d]/90 px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#ffb300] hover:bg-[#ffb300]/15 transition-colors cursor-pointer"
+            >
+              APPROVAL GATE
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setLastActionNotice(
+                  "Disaster injection triggers activate in Step 8 (flood spread in Step 6)."
+                )
+              }
+              aria-label="Inject Disaster"
+              className="rounded-[3px] border border-[#ff3d3d] bg-[#ff3d3d]/20 px-4 py-1.5 font-display text-xs font-bold tracking-[0.14em] text-[#ff3d3d] shadow-[0_0_16px_rgba(255,61,61,0.35)] hover:bg-[#ff3d3d]/30 transition-colors cursor-pointer"
+            >
+              INJECT DISASTER
+            </button>
+          </div>
+
+          {/* Action Notice Banner */}
+          <AnimatePresence>
+            {lastActionNotice && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                className="hud-glass hud-glass-amber absolute bottom-14 right-3 z-20 flex items-center gap-2 rounded-[3px] px-3 py-1.5 font-mono text-[11px] text-[#ffb300]"
+              >
+                <span>{lastActionNotice}</span>
+                <button
+                  type="button"
+                  onClick={() => setLastActionNotice(null)}
+                  aria-label="Dismiss notice"
+                  className="text-[#c8f7ff]/70 hover:text-[#c8f7ff] cursor-pointer"
+                >
+                  ✕
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </HudPanel>
+
+        {/* RIGHT PANEL: Demand Queue / Fleet / Inventory Tabs */}
+        <HudPanel
+          title="Operations"
+          direction="right"
+          delay={0.12}
+          className="flex flex-col min-h-0"
+          headerRight={
+            <div className="flex gap-1 font-mono text-[10px]" role="tablist">
+              {(
+                [
+                  { id: "demand", label: `DEMAND (${demandPoints.length})` },
+                  { id: "fleet", label: `FLEET (${vehicles.length})` },
+                  { id: "inventory", label: `STOCK (${depots.length})` },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={rightTab === tab.id}
+                  onClick={() => setRightTab(tab.id)}
+                  className={`rounded-[2px] border px-2 py-0.5 transition-colors cursor-pointer ${
+                    rightTab === tab.id
+                      ? "border-[#00e5ff] bg-[#00e5ff]/20 text-[#00e5ff] font-bold"
+                      : "border-[#00e5ff]/20 text-[#c8f7ff]/65 hover:text-[#c8f7ff]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          }
+          bodyClassName="flex-1 overflow-y-auto hud-scroll p-2.5 space-y-2"
+        >
+          {rightTab === "demand" &&
+            demandPoints.map((item) => {
+              const statusColor =
+                item.status === "served"
+                  ? "border-[#00ff9d]/50 bg-[#00ff9d]/15 text-[#00ff9d]"
+                  : item.status === "assigned"
+                    ? "border-[#00e5ff]/50 bg-[#00e5ff]/15 text-[#00e5ff]"
+                    : "border-[#ffb300]/50 bg-[#ffb300]/15 text-[#ffb300]";
+
+              return (
+                <div
+                  key={item.id}
+                  className="rounded-[3px] border border-[#00e5ff]/22 bg-[#020814]/75 p-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-display text-[11px] font-bold text-[#c8f7ff] truncate">
+                        {item.name}
+                      </div>
+                      <div className="font-sans text-xs text-[#c8f7ff]/75">
+                        {item.type.toUpperCase()} • {item.area} • Pop{" "}
+                        {item.population.toLocaleString("en-US")} (
+                        {Math.round(item.vulnerableShare * 100)}% vuln)
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-[2px] border border-[#ff3d3d]/45 bg-[#ff3d3d]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#ff3d3d]">
+                      {item.urgencyScore.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] text-[#c8f7ff]/70">
+                    <span className="truncate">
+                      W:{item.requestedItems.water} F:{item.requestedItems.food} ORS:
+                      {item.requestedItems.ors} MED:{item.requestedItems.medicine}
+                    </span>
+                    <span className={`shrink-0 rounded-[2px] border px-1.5 py-0.5 font-bold uppercase ${statusColor}`}>
+                      {item.status}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+
+          {rightTab === "fleet" &&
+            vehicles.map((unit) => {
+              const badge = vehicleStatusBadge(unit.status);
+              return (
+                <div
+                  key={unit.id}
+                  className="rounded-[3px] border border-[#00e5ff]/22 bg-[#020814]/75 p-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display text-xs font-bold text-[#00e5ff]">
+                      {unit.callsign}{" "}
+                      <span className="font-mono text-[10px] text-[#c8f7ff]/65">
+                        ({unit.type.toUpperCase()} • CAP {unit.capacity})
+                      </span>
+                    </span>
+                    <span
+                      className={`rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] font-bold ${badge.cls}`}
+                    >
+                      {badge.label}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] text-[#c8f7ff]/75">
+                    <span className="truncate">
+                      {unit.targetDemandName
+                        ? `→ ${unit.targetDemandName}`
+                        : `Staged at ${unit.nodeId}`}
+                    </span>
+                    <span className="shrink-0 text-[#00ff9d]">
+                      {unit.status === "en_route"
+                        ? `ETA ${unit.etaMin.toFixed(1)}m`
+                        : unit.status === "delivering"
+                          ? `UNLOAD ${unit.deliveringRemainingMin.toFixed(1)}m`
+                          : `DONE ${unit.deliveriesCompleted}`}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+
+          {rightTab === "inventory" &&
+            depots.map((depot) => (
+              <div
+                key={depot.id}
+                className="rounded-[3px] border border-[#00e5ff]/22 bg-[#020814]/75 p-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-[11px] font-bold text-[#00ff9d] truncate">
+                    {depot.name}
+                  </span>
+                  <span className="font-mono text-[10px] text-[#c8f7ff]/65">
+                    {depot.nodeId}
+                  </span>
+                </div>
+                <div className="mt-2 grid grid-cols-5 gap-1 font-mono text-[10px] text-center">
+                  <div className="rounded-[2px] bg-[#02060d]/85 p-1 border border-[#00e5ff]/15">
+                    <div className="text-[#c8f7ff]/55">H2O</div>
+                    <div className="font-bold text-[#00e5ff]">{depot.inventory.water}</div>
+                  </div>
+                  <div className="rounded-[2px] bg-[#02060d]/85 p-1 border border-[#00e5ff]/15">
+                    <div className="text-[#c8f7ff]/55">FOOD</div>
+                    <div className="font-bold text-[#00e5ff]">{depot.inventory.food}</div>
+                  </div>
+                  <div className="rounded-[2px] bg-[#02060d]/85 p-1 border border-[#00e5ff]/15">
+                    <div className="text-[#c8f7ff]/55">ORS</div>
+                    <div className="font-bold text-[#00ff9d]">{depot.inventory.ors}</div>
+                  </div>
+                  <div className="rounded-[2px] bg-[#02060d]/85 p-1 border border-[#00e5ff]/15">
+                    <div className="text-[#c8f7ff]/55">MED</div>
+                    <div className="font-bold text-[#ffb300]">{depot.inventory.medicine}</div>
+                  </div>
+                  <div className="rounded-[2px] bg-[#02060d]/85 p-1 border border-[#00e5ff]/15">
+                    <div className="text-[#c8f7ff]/55">BLNK</div>
+                    <div className="font-bold text-[#c8f7ff]">{depot.inventory.blankets}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+        </HudPanel>
+      </div>
+
+      {/* BOTTOM STRIP: Live Agent Activity Log + Sitrep Ticker */}
+      <HudPanel
+        title="Swarm Activity Log & Sitrep"
+        badge="REAL-TIME TELEMETRY"
+        direction="bottom"
+        delay={0.18}
+        className="shrink-0"
+        headerRight={
+          <span className="font-mono text-[10px] text-[#00ff9d]">
+            SITREP [{formatSimClock(simTimeMin)}]: {servedCount}/{demandPoints.length} SERVED •{" "}
+            {enRouteCount} VEHICLES EN ROUTE
+          </span>
+        }
+        bodyClassName="px-3.5 py-2"
+      >
+        <div
+          className="max-h-[108px] overflow-y-auto hud-scroll space-y-1 font-mono text-[11px]"
+          aria-label="Agent decision activity log"
+        >
+          {logs.map((entry) => (
+            <div
+              key={entry.id}
+              className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-b border-[#00e5ff]/10 pb-1 last:border-b-0"
+            >
+              <span className="text-[#c8f7ff]/50">[{entry.ts}]</span>
+              <span
+                className="font-bold tracking-wider"
+                style={{ color: entry.agentColor }}
+              >
+                {entry.agent}:
+              </span>
+              <span className="text-[#c8f7ff]">{entry.message}</span>
+              <span className="text-[#c8f7ff]/60">({entry.reason})</span>
+              <span className="ml-auto text-[#00e5ff]">score={entry.score}</span>
+            </div>
+          ))}
+        </div>
+      </HudPanel>
+
+      {/* FLOATING COMMANDER APPROVAL MODAL PREVIEW */}
+      <AnimatePresence>
+        {approvalModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#02060d]/75 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Commander Route Approval"
+          >
+            <div className="hud-glass hud-glass-amber relative w-full max-w-md rounded-[4px] p-5">
+              <h2 className="font-display text-sm font-bold tracking-[0.16em] text-[#ffb300] uppercase">
+                COMMANDER APPROVAL GATE
+              </h2>
+              <p className="mt-2 font-mono text-xs text-[#c8f7ff]">
+                TRUCK-3 → Malakpet Relief Shelter via amber zone, risk 0.62, saves 28 min.
+              </p>
+              <p className="mt-1.5 font-sans text-xs text-[#c8f7ff]/75">
+                Live risk-aware approval gate activates in Step 7 &amp; Step 10.
+              </p>
+              <div className="mt-4 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setApprovalModalOpen(false);
+                    setLastActionNotice("Route rejected — awaiting alternate corridor.");
+                  }}
+                  aria-label="Reject Route"
+                  className="rounded-[3px] border border-[#ff3d3d]/60 bg-[#ff3d3d]/15 px-3.5 py-1.5 font-mono text-xs font-bold text-[#ff3d3d] hover:bg-[#ff3d3d]/25 cursor-pointer"
+                >
+                  REJECT
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setApprovalModalOpen(false);
+                    setLastActionNotice("Route approved: TRUCK-3 cleared for amber corridor.");
+                  }}
+                  aria-label="Approve Route"
+                  className="rounded-[3px] border border-[#00ff9d]/70 bg-[#00ff9d]/20 px-4 py-1.5 font-mono text-xs font-bold text-[#00ff9d] hover:bg-[#00ff9d]/30 cursor-pointer"
+                >
+                  APPROVE ROUTE
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

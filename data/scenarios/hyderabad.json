@@ -1,0 +1,2149 @@
+{
+  "id": "hyderabad",
+  "name": "Hyderabad Flood, India",
+  "corridor": "Musi River Basin",
+  "center": [
+    78.4867,
+    17.385
+  ],
+  "zoom": 12.1,
+  "nodes": [
+    {
+      "id": "N01",
+      "name": "Gachibowli Hub",
+      "lng": 78.384,
+      "lat": 17.428,
+      "elevationM": 548,
+      "zone": "West"
+    },
+    {
+      "id": "N02",
+      "name": "Madhapur Junction",
+      "lng": 78.395,
+      "lat": 17.442,
+      "elevationM": 552,
+      "zone": "North-West"
+    },
+    {
+      "id": "N03",
+      "name": "Jubilee Hills Checkpost",
+      "lng": 78.414,
+      "lat": 17.432,
+      "elevationM": 556,
+      "zone": "North-West"
+    },
+    {
+      "id": "N04",
+      "name": "Shaikpet Flyover",
+      "lng": 78.404,
+      "lat": 17.409,
+      "elevationM": 536,
+      "zone": "West"
+    },
+    {
+      "id": "N05",
+      "name": "Tolichowki Depot Gate",
+      "lng": 78.415,
+      "lat": 17.398,
+      "elevationM": 528,
+      "zone": "West"
+    },
+    {
+      "id": "N06",
+      "name": "Banjara Hills Rd 12",
+      "lng": 78.436,
+      "lat": 17.416,
+      "elevationM": 545,
+      "zone": "North-West"
+    },
+    {
+      "id": "N07",
+      "name": "Panjagutta Circle",
+      "lng": 78.451,
+      "lat": 17.426,
+      "elevationM": 538,
+      "zone": "North"
+    },
+    {
+      "id": "N08",
+      "name": "Ameerpet X-Roads",
+      "lng": 78.445,
+      "lat": 17.438,
+      "elevationM": 542,
+      "zone": "North"
+    },
+    {
+      "id": "N09",
+      "name": "Begumpet Airport Rd",
+      "lng": 78.467,
+      "lat": 17.442,
+      "elevationM": 540,
+      "zone": "North"
+    },
+    {
+      "id": "N10",
+      "name": "Khairatabad Junction",
+      "lng": 78.46,
+      "lat": 17.411,
+      "elevationM": 526,
+      "zone": "Central"
+    },
+    {
+      "id": "N11",
+      "name": "Tank Bund North",
+      "lng": 78.477,
+      "lat": 17.424,
+      "elevationM": 520,
+      "zone": "North"
+    },
+    {
+      "id": "N12",
+      "name": "Paradise Circle",
+      "lng": 78.487,
+      "lat": 17.441,
+      "elevationM": 536,
+      "zone": "North"
+    },
+    {
+      "id": "N13",
+      "name": "Secunderabad Depot",
+      "lng": 78.501,
+      "lat": 17.439,
+      "elevationM": 538,
+      "zone": "North"
+    },
+    {
+      "id": "N14",
+      "name": "Mettuguda Crossing",
+      "lng": 78.518,
+      "lat": 17.434,
+      "elevationM": 532,
+      "zone": "North-East"
+    },
+    {
+      "id": "N15",
+      "name": "Tarnaka Hub",
+      "lng": 78.534,
+      "lat": 17.428,
+      "elevationM": 535,
+      "zone": "North-East"
+    },
+    {
+      "id": "N16",
+      "name": "Habsiguda X-Roads",
+      "lng": 78.543,
+      "lat": 17.416,
+      "elevationM": 529,
+      "zone": "East"
+    },
+    {
+      "id": "N17",
+      "name": "Nacharam Link",
+      "lng": 78.558,
+      "lat": 17.426,
+      "elevationM": 531,
+      "zone": "East"
+    },
+    {
+      "id": "N18",
+      "name": "Uppal Depot Park",
+      "lng": 78.56,
+      "lat": 17.402,
+      "elevationM": 516,
+      "zone": "East"
+    },
+    {
+      "id": "N19",
+      "name": "RTC X-Roads",
+      "lng": 78.494,
+      "lat": 17.407,
+      "elevationM": 524,
+      "zone": "Central"
+    },
+    {
+      "id": "N20",
+      "name": "Musheerabad Circle",
+      "lng": 78.502,
+      "lat": 17.419,
+      "elevationM": 527,
+      "zone": "North"
+    },
+    {
+      "id": "N21",
+      "name": "Mehdipatnam Rythu",
+      "lng": 78.436,
+      "lat": 17.394,
+      "elevationM": 521,
+      "zone": "West"
+    },
+    {
+      "id": "N22",
+      "name": "Masab Tank Flyover",
+      "lng": 78.45,
+      "lat": 17.401,
+      "elevationM": 525,
+      "zone": "Central"
+    },
+    {
+      "id": "N23",
+      "name": "Lakdikapul",
+      "lng": 78.463,
+      "lat": 17.402,
+      "elevationM": 522,
+      "zone": "Central"
+    },
+    {
+      "id": "N24",
+      "name": "Nampally Station",
+      "lng": 78.468,
+      "lat": 17.39,
+      "elevationM": 514,
+      "zone": "Central"
+    },
+    {
+      "id": "N25",
+      "name": "Abids GPO",
+      "lng": 78.477,
+      "lat": 17.39,
+      "elevationM": 513,
+      "zone": "Central"
+    },
+    {
+      "id": "N26",
+      "name": "Narayanguda",
+      "lng": 78.49,
+      "lat": 17.399,
+      "elevationM": 518,
+      "zone": "Central"
+    },
+    {
+      "id": "N27",
+      "name": "Koti Medical Hub",
+      "lng": 78.484,
+      "lat": 17.384,
+      "elevationM": 508,
+      "zone": "Central"
+    },
+    {
+      "id": "N28",
+      "name": "Kachiguda Station",
+      "lng": 78.498,
+      "lat": 17.388,
+      "elevationM": 512,
+      "zone": "Central"
+    },
+    {
+      "id": "N29",
+      "name": "Barkatpura",
+      "lng": 78.503,
+      "lat": 17.395,
+      "elevationM": 515,
+      "zone": "Central"
+    },
+    {
+      "id": "N30",
+      "name": "Vidyanagar",
+      "lng": 78.513,
+      "lat": 17.402,
+      "elevationM": 519,
+      "zone": "Central-East"
+    },
+    {
+      "id": "N31",
+      "name": "Langar Houz Bank",
+      "lng": 78.414,
+      "lat": 17.376,
+      "elevationM": 498,
+      "zone": "Musi-West"
+    },
+    {
+      "id": "N32",
+      "name": "Bapu Ghat Crossing",
+      "lng": 78.423,
+      "lat": 17.367,
+      "elevationM": 492,
+      "zone": "Musi-West"
+    },
+    {
+      "id": "N33",
+      "name": "Karwan Riverside",
+      "lng": 78.438,
+      "lat": 17.374,
+      "elevationM": 495,
+      "zone": "Musi-West"
+    },
+    {
+      "id": "N34",
+      "name": "Ziaguda Causeway",
+      "lng": 78.45,
+      "lat": 17.371,
+      "elevationM": 491,
+      "zone": "Musi-West"
+    },
+    {
+      "id": "N35",
+      "name": "Purana Pul North",
+      "lng": 78.459,
+      "lat": 17.373,
+      "elevationM": 493,
+      "zone": "Musi-Central"
+    },
+    {
+      "id": "N36",
+      "name": "Begum Bazar Approach",
+      "lng": 78.469,
+      "lat": 17.376,
+      "elevationM": 496,
+      "zone": "Musi-Central"
+    },
+    {
+      "id": "N37",
+      "name": "Osmania Hospital Gate",
+      "lng": 78.475,
+      "lat": 17.375,
+      "elevationM": 495,
+      "zone": "Musi-Central"
+    },
+    {
+      "id": "N38",
+      "name": "Nayapul North Head",
+      "lng": 78.479,
+      "lat": 17.374,
+      "elevationM": 492,
+      "zone": "Musi-Central"
+    },
+    {
+      "id": "N39",
+      "name": "Chaderghat North",
+      "lng": 78.493,
+      "lat": 17.378,
+      "elevationM": 494,
+      "zone": "Musi-Central"
+    },
+    {
+      "id": "N40",
+      "name": "Amberpet School Camp",
+      "lng": 78.514,
+      "lat": 17.386,
+      "elevationM": 500,
+      "zone": "Musi-East"
+    },
+    {
+      "id": "N41",
+      "name": "Ramanthapur Bank",
+      "lng": 78.535,
+      "lat": 17.394,
+      "elevationM": 506,
+      "zone": "Musi-East"
+    },
+    {
+      "id": "N42",
+      "name": "Moosarambagh North",
+      "lng": 78.517,
+      "lat": 17.376,
+      "elevationM": 491,
+      "zone": "Musi-East"
+    },
+    {
+      "id": "N43",
+      "name": "Nagole Musi Village",
+      "lng": 78.555,
+      "lat": 17.378,
+      "elevationM": 494,
+      "zone": "Musi-East"
+    },
+    {
+      "id": "N44",
+      "name": "Uppal South Bank",
+      "lng": 78.562,
+      "lat": 17.387,
+      "elevationM": 502,
+      "zone": "East"
+    },
+    {
+      "id": "N45",
+      "name": "Attapur Health Center",
+      "lng": 78.429,
+      "lat": 17.357,
+      "elevationM": 504,
+      "zone": "South-West"
+    },
+    {
+      "id": "N46",
+      "name": "Pillar 143 Inner Ring",
+      "lng": 78.442,
+      "lat": 17.36,
+      "elevationM": 505,
+      "zone": "South-West"
+    },
+    {
+      "id": "N47",
+      "name": "Bahadurpura Zoo Rd",
+      "lng": 78.458,
+      "lat": 17.354,
+      "elevationM": 502,
+      "zone": "South"
+    },
+    {
+      "id": "N48",
+      "name": "Purana Pul South",
+      "lng": 78.46,
+      "lat": 17.364,
+      "elevationM": 494,
+      "zone": "Musi-South"
+    },
+    {
+      "id": "N49",
+      "name": "Nayapul South Head",
+      "lng": 78.478,
+      "lat": 17.366,
+      "elevationM": 493,
+      "zone": "Musi-South"
+    },
+    {
+      "id": "N50",
+      "name": "Charminar Junction",
+      "lng": 78.474,
+      "lat": 17.361,
+      "elevationM": 506,
+      "zone": "South"
+    },
+    {
+      "id": "N51",
+      "name": "Chaderghat South",
+      "lng": 78.494,
+      "lat": 17.369,
+      "elevationM": 494,
+      "zone": "Musi-South"
+    },
+    {
+      "id": "N52",
+      "name": "Malakpet Relief Camp",
+      "lng": 78.504,
+      "lat": 17.366,
+      "elevationM": 499,
+      "zone": "South-East"
+    },
+    {
+      "id": "N53",
+      "name": "Moosarambagh South",
+      "lng": 78.518,
+      "lat": 17.368,
+      "elevationM": 492,
+      "zone": "Musi-South"
+    },
+    {
+      "id": "N54",
+      "name": "Dilsukhnagar Hub",
+      "lng": 78.526,
+      "lat": 17.368,
+      "elevationM": 504,
+      "zone": "South-East"
+    },
+    {
+      "id": "N55",
+      "name": "Kothapet X-Roads",
+      "lng": 78.542,
+      "lat": 17.367,
+      "elevationM": 508,
+      "zone": "South-East"
+    },
+    {
+      "id": "N56",
+      "name": "LB Nagar Junction",
+      "lng": 78.55,
+      "lat": 17.349,
+      "elevationM": 514,
+      "zone": "South-East"
+    },
+    {
+      "id": "N57",
+      "name": "Santoshnagar",
+      "lng": 78.504,
+      "lat": 17.348,
+      "elevationM": 516,
+      "zone": "South"
+    },
+    {
+      "id": "N58",
+      "name": "Chandrayangutta",
+      "lng": 78.481,
+      "lat": 17.339,
+      "elevationM": 518,
+      "zone": "South"
+    },
+    {
+      "id": "N59",
+      "name": "Falaknuma Bypass",
+      "lng": 78.466,
+      "lat": 17.335,
+      "elevationM": 515,
+      "zone": "South"
+    },
+    {
+      "id": "N60",
+      "name": "Aramghar Ring Rd",
+      "lng": 78.442,
+      "lat": 17.34,
+      "elevationM": 512,
+      "zone": "South-West"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E001",
+      "name": "Gachibowli Hub – Madhapur Junction",
+      "from": "N01",
+      "to": "N02",
+      "roadClass": "highway",
+      "distanceKm": 1.95,
+      "baseTimeMin": 2.4,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E002",
+      "name": "Madhapur Junction – Jubilee Hills Checkpost",
+      "from": "N02",
+      "to": "N03",
+      "roadClass": "arterial",
+      "distanceKm": 2.3,
+      "baseTimeMin": 3.8,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E003",
+      "name": "Gachibowli Hub – Shaikpet Flyover",
+      "from": "N01",
+      "to": "N04",
+      "roadClass": "arterial",
+      "distanceKm": 2.99,
+      "baseTimeMin": 5,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E004",
+      "name": "Shaikpet Flyover – Tolichowki Depot Gate",
+      "from": "N04",
+      "to": "N05",
+      "roadClass": "arterial",
+      "distanceKm": 1.69,
+      "baseTimeMin": 2.8,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E005",
+      "name": "Jubilee Hills Checkpost – Banjara Hills Rd 12",
+      "from": "N03",
+      "to": "N06",
+      "roadClass": "arterial",
+      "distanceKm": 2.93,
+      "baseTimeMin": 4.9,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E006",
+      "name": "Shaikpet Flyover – Banjara Hills Rd 12",
+      "from": "N04",
+      "to": "N06",
+      "roadClass": "secondary",
+      "distanceKm": 3.48,
+      "baseTimeMin": 8,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E007",
+      "name": "Banjara Hills Rd 12 – Panjagutta Circle",
+      "from": "N06",
+      "to": "N07",
+      "roadClass": "arterial",
+      "distanceKm": 1.94,
+      "baseTimeMin": 3.2,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E008",
+      "name": "Panjagutta Circle – Ameerpet X-Roads",
+      "from": "N07",
+      "to": "N08",
+      "roadClass": "arterial",
+      "distanceKm": 1.48,
+      "baseTimeMin": 2.5,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E009",
+      "name": "Ameerpet X-Roads – Begumpet Airport Rd",
+      "from": "N08",
+      "to": "N09",
+      "roadClass": "highway",
+      "distanceKm": 2.38,
+      "baseTimeMin": 3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E010",
+      "name": "Begumpet Airport Rd – Paradise Circle",
+      "from": "N09",
+      "to": "N12",
+      "roadClass": "highway",
+      "distanceKm": 2.12,
+      "baseTimeMin": 2.6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E011",
+      "name": "Paradise Circle – Secunderabad Depot",
+      "from": "N12",
+      "to": "N13",
+      "roadClass": "highway",
+      "distanceKm": 1.5,
+      "baseTimeMin": 1.9,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E012",
+      "name": "Secunderabad Depot – Mettuguda Crossing",
+      "from": "N13",
+      "to": "N14",
+      "roadClass": "arterial",
+      "distanceKm": 1.89,
+      "baseTimeMin": 3.1,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E013",
+      "name": "Mettuguda Crossing – Tarnaka Hub",
+      "from": "N14",
+      "to": "N15",
+      "roadClass": "arterial",
+      "distanceKm": 1.82,
+      "baseTimeMin": 3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E014",
+      "name": "Tarnaka Hub – Habsiguda X-Roads",
+      "from": "N15",
+      "to": "N16",
+      "roadClass": "arterial",
+      "distanceKm": 1.64,
+      "baseTimeMin": 2.7,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E015",
+      "name": "Habsiguda X-Roads – Nacharam Link",
+      "from": "N16",
+      "to": "N17",
+      "roadClass": "secondary",
+      "distanceKm": 1.94,
+      "baseTimeMin": 4.5,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E016",
+      "name": "Nacharam Link – Uppal Depot Park",
+      "from": "N17",
+      "to": "N18",
+      "roadClass": "highway",
+      "distanceKm": 2.68,
+      "baseTimeMin": 3.4,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E017",
+      "name": "Habsiguda X-Roads – Uppal Depot Park",
+      "from": "N16",
+      "to": "N18",
+      "roadClass": "arterial",
+      "distanceKm": 2.38,
+      "baseTimeMin": 4,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E018",
+      "name": "Panjagutta Circle – Khairatabad Junction",
+      "from": "N07",
+      "to": "N10",
+      "roadClass": "arterial",
+      "distanceKm": 1.92,
+      "baseTimeMin": 3.2,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E019",
+      "name": "Khairatabad Junction – Tank Bund North",
+      "from": "N10",
+      "to": "N11",
+      "roadClass": "arterial",
+      "distanceKm": 2.31,
+      "baseTimeMin": 3.8,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E020",
+      "name": "Tank Bund North – Paradise Circle",
+      "from": "N11",
+      "to": "N12",
+      "roadClass": "arterial",
+      "distanceKm": 2.17,
+      "baseTimeMin": 3.6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E021",
+      "name": "Tank Bund North – Musheerabad Circle",
+      "from": "N11",
+      "to": "N20",
+      "roadClass": "secondary",
+      "distanceKm": 2.71,
+      "baseTimeMin": 6.3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E022",
+      "name": "Secunderabad Depot – Musheerabad Circle",
+      "from": "N13",
+      "to": "N20",
+      "roadClass": "arterial",
+      "distanceKm": 2.23,
+      "baseTimeMin": 3.7,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E023",
+      "name": "Mettuguda Crossing – Musheerabad Circle",
+      "from": "N14",
+      "to": "N20",
+      "roadClass": "secondary",
+      "distanceKm": 2.38,
+      "baseTimeMin": 5.5,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E024",
+      "name": "Tarnaka Hub – Vidyanagar",
+      "from": "N15",
+      "to": "N30",
+      "roadClass": "secondary",
+      "distanceKm": 3.65,
+      "baseTimeMin": 8.4,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E025",
+      "name": "Habsiguda X-Roads – Ramanthapur Bank",
+      "from": "N16",
+      "to": "N41",
+      "roadClass": "secondary",
+      "distanceKm": 2.59,
+      "baseTimeMin": 6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E026",
+      "name": "Tolichowki Depot Gate – Mehdipatnam Rythu",
+      "from": "N05",
+      "to": "N21",
+      "roadClass": "arterial",
+      "distanceKm": 2.27,
+      "baseTimeMin": 3.8,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E027",
+      "name": "Mehdipatnam Rythu – Masab Tank Flyover",
+      "from": "N21",
+      "to": "N22",
+      "roadClass": "arterial",
+      "distanceKm": 1.68,
+      "baseTimeMin": 2.8,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E028",
+      "name": "Banjara Hills Rd 12 – Masab Tank Flyover",
+      "from": "N06",
+      "to": "N22",
+      "roadClass": "secondary",
+      "distanceKm": 2.23,
+      "baseTimeMin": 5.1,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E029",
+      "name": "Masab Tank Flyover – Khairatabad Junction",
+      "from": "N22",
+      "to": "N10",
+      "roadClass": "arterial",
+      "distanceKm": 1.54,
+      "baseTimeMin": 2.6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E030",
+      "name": "Masab Tank Flyover – Lakdikapul",
+      "from": "N22",
+      "to": "N23",
+      "roadClass": "arterial",
+      "distanceKm": 1.38,
+      "baseTimeMin": 2.3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E031",
+      "name": "Khairatabad Junction – Lakdikapul",
+      "from": "N10",
+      "to": "N23",
+      "roadClass": "secondary",
+      "distanceKm": 1.05,
+      "baseTimeMin": 2.4,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E032",
+      "name": "Lakdikapul – Nampally Station",
+      "from": "N23",
+      "to": "N24",
+      "roadClass": "arterial",
+      "distanceKm": 1.44,
+      "baseTimeMin": 2.4,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E033",
+      "name": "Nampally Station – Abids GPO",
+      "from": "N24",
+      "to": "N25",
+      "roadClass": "arterial",
+      "distanceKm": 0.96,
+      "baseTimeMin": 1.6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E034",
+      "name": "Abids GPO – Narayanguda",
+      "from": "N25",
+      "to": "N26",
+      "roadClass": "secondary",
+      "distanceKm": 1.7,
+      "baseTimeMin": 3.9,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E035",
+      "name": "RTC X-Roads – Narayanguda",
+      "from": "N19",
+      "to": "N26",
+      "roadClass": "arterial",
+      "distanceKm": 0.99,
+      "baseTimeMin": 1.6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E036",
+      "name": "RTC X-Roads – Musheerabad Circle",
+      "from": "N19",
+      "to": "N20",
+      "roadClass": "arterial",
+      "distanceKm": 1.58,
+      "baseTimeMin": 2.6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E037",
+      "name": "RTC X-Roads – Tank Bund North",
+      "from": "N19",
+      "to": "N11",
+      "roadClass": "secondary",
+      "distanceKm": 2.61,
+      "baseTimeMin": 6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E038",
+      "name": "RTC X-Roads – Vidyanagar",
+      "from": "N19",
+      "to": "N30",
+      "roadClass": "arterial",
+      "distanceKm": 2.09,
+      "baseTimeMin": 3.5,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E039",
+      "name": "Abids GPO – Koti Medical Hub",
+      "from": "N25",
+      "to": "N27",
+      "roadClass": "secondary",
+      "distanceKm": 1,
+      "baseTimeMin": 2.3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E040",
+      "name": "Narayanguda – Koti Medical Hub",
+      "from": "N26",
+      "to": "N27",
+      "roadClass": "secondary",
+      "distanceKm": 1.79,
+      "baseTimeMin": 4.1,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E041",
+      "name": "Narayanguda – Barkatpura",
+      "from": "N26",
+      "to": "N29",
+      "roadClass": "secondary",
+      "distanceKm": 1.45,
+      "baseTimeMin": 3.3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E042",
+      "name": "Koti Medical Hub – Kachiguda Station",
+      "from": "N27",
+      "to": "N28",
+      "roadClass": "secondary",
+      "distanceKm": 1.55,
+      "baseTimeMin": 3.6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E043",
+      "name": "Kachiguda Station – Barkatpura",
+      "from": "N28",
+      "to": "N29",
+      "roadClass": "secondary",
+      "distanceKm": 0.94,
+      "baseTimeMin": 2.2,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E044",
+      "name": "Barkatpura – Vidyanagar",
+      "from": "N29",
+      "to": "N30",
+      "roadClass": "arterial",
+      "distanceKm": 1.32,
+      "baseTimeMin": 2.2,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E045",
+      "name": "Vidyanagar – Amberpet School Camp",
+      "from": "N30",
+      "to": "N40",
+      "roadClass": "secondary",
+      "distanceKm": 1.78,
+      "baseTimeMin": 4.1,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E046",
+      "name": "Vidyanagar – Ramanthapur Bank",
+      "from": "N30",
+      "to": "N41",
+      "roadClass": "arterial",
+      "distanceKm": 2.5,
+      "baseTimeMin": 4.2,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E047",
+      "name": "Ramanthapur Bank – Uppal Depot Park",
+      "from": "N41",
+      "to": "N18",
+      "roadClass": "arterial",
+      "distanceKm": 2.8,
+      "baseTimeMin": 4.7,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E048",
+      "name": "Tolichowki Depot Gate – Langar Houz Bank",
+      "from": "N05",
+      "to": "N31",
+      "roadClass": "secondary",
+      "distanceKm": 2.45,
+      "baseTimeMin": 5.7,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E049",
+      "name": "Mehdipatnam Rythu – Langar Houz Bank",
+      "from": "N21",
+      "to": "N31",
+      "roadClass": "secondary",
+      "distanceKm": 3.08,
+      "baseTimeMin": 7.1,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E050",
+      "name": "Mehdipatnam Rythu – Karwan Riverside",
+      "from": "N21",
+      "to": "N33",
+      "roadClass": "secondary",
+      "distanceKm": 2.23,
+      "baseTimeMin": 5.1,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E051",
+      "name": "Masab Tank Flyover – Ziaguda Causeway",
+      "from": "N22",
+      "to": "N34",
+      "roadClass": "secondary",
+      "distanceKm": 3.34,
+      "baseTimeMin": 7.7,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E052",
+      "name": "Nampally Station – Begum Bazar Approach",
+      "from": "N24",
+      "to": "N36",
+      "roadClass": "secondary",
+      "distanceKm": 1.56,
+      "baseTimeMin": 3.6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E053",
+      "name": "Abids GPO – Osmania Hospital Gate",
+      "from": "N25",
+      "to": "N37",
+      "roadClass": "secondary",
+      "distanceKm": 1.68,
+      "baseTimeMin": 3.9,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E054",
+      "name": "Koti Medical Hub – Nayapul North Head",
+      "from": "N27",
+      "to": "N38",
+      "roadClass": "secondary",
+      "distanceKm": 1.23,
+      "baseTimeMin": 2.8,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E055",
+      "name": "Kachiguda Station – Chaderghat North",
+      "from": "N28",
+      "to": "N39",
+      "roadClass": "secondary",
+      "distanceKm": 1.23,
+      "baseTimeMin": 2.8,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E056",
+      "name": "Barkatpura – Amberpet School Camp",
+      "from": "N29",
+      "to": "N40",
+      "roadClass": "secondary",
+      "distanceKm": 1.54,
+      "baseTimeMin": 3.6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E057",
+      "name": "Amberpet School Camp – Ramanthapur Bank",
+      "from": "N40",
+      "to": "N41",
+      "roadClass": "secondary",
+      "distanceKm": 2.4,
+      "baseTimeMin": 5.5,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E058",
+      "name": "Langar Houz Bank – Bapu Ghat Crossing",
+      "from": "N31",
+      "to": "N32",
+      "roadClass": "local",
+      "distanceKm": 1.38,
+      "baseTimeMin": 4.6,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E059",
+      "name": "Bapu Ghat Crossing – Karwan Riverside",
+      "from": "N32",
+      "to": "N33",
+      "roadClass": "local",
+      "distanceKm": 1.77,
+      "baseTimeMin": 5.9,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E060",
+      "name": "Karwan Riverside – Ziaguda Causeway",
+      "from": "N33",
+      "to": "N34",
+      "roadClass": "local",
+      "distanceKm": 1.32,
+      "baseTimeMin": 4.4,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E061",
+      "name": "Ziaguda Causeway – Purana Pul North",
+      "from": "N34",
+      "to": "N35",
+      "roadClass": "local",
+      "distanceKm": 0.98,
+      "baseTimeMin": 3.3,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E062",
+      "name": "Purana Pul North – Begum Bazar Approach",
+      "from": "N35",
+      "to": "N36",
+      "roadClass": "local",
+      "distanceKm": 1.11,
+      "baseTimeMin": 3.7,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E063",
+      "name": "Begum Bazar Approach – Osmania Hospital Gate",
+      "from": "N36",
+      "to": "N37",
+      "roadClass": "local",
+      "distanceKm": 0.65,
+      "baseTimeMin": 2.2,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E064",
+      "name": "Osmania Hospital Gate – Nayapul North Head",
+      "from": "N37",
+      "to": "N38",
+      "roadClass": "local",
+      "distanceKm": 0.45,
+      "baseTimeMin": 1.5,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E065",
+      "name": "Nayapul North Head – Chaderghat North",
+      "from": "N38",
+      "to": "N39",
+      "roadClass": "local",
+      "distanceKm": 1.55,
+      "baseTimeMin": 5.2,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E066",
+      "name": "Chaderghat North – Amberpet School Camp",
+      "from": "N39",
+      "to": "N40",
+      "roadClass": "local",
+      "distanceKm": 2.4,
+      "baseTimeMin": 8,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E067",
+      "name": "Chaderghat North – Moosarambagh North",
+      "from": "N39",
+      "to": "N42",
+      "roadClass": "local",
+      "distanceKm": 2.56,
+      "baseTimeMin": 8.5,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E068",
+      "name": "Amberpet School Camp – Moosarambagh North",
+      "from": "N40",
+      "to": "N42",
+      "roadClass": "local",
+      "distanceKm": 1.16,
+      "baseTimeMin": 3.9,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E069",
+      "name": "Moosarambagh North – Nagole Musi Village",
+      "from": "N42",
+      "to": "N43",
+      "roadClass": "local",
+      "distanceKm": 4.04,
+      "baseTimeMin": 13.5,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E070",
+      "name": "Nagole Musi Village – Uppal South Bank",
+      "from": "N43",
+      "to": "N44",
+      "roadClass": "secondary",
+      "distanceKm": 1.25,
+      "baseTimeMin": 2.9,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E071",
+      "name": "Ramanthapur Bank – Uppal South Bank",
+      "from": "N41",
+      "to": "N44",
+      "roadClass": "secondary",
+      "distanceKm": 2.97,
+      "baseTimeMin": 6.9,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E072",
+      "name": "Uppal South Bank – Uppal Depot Park",
+      "from": "N44",
+      "to": "N18",
+      "roadClass": "arterial",
+      "distanceKm": 1.68,
+      "baseTimeMin": 2.8,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E073",
+      "name": "Nayapul Musi Bridge",
+      "from": "N38",
+      "to": "N49",
+      "roadClass": "bridge",
+      "distanceKm": 0.9,
+      "baseTimeMin": 1.9,
+      "floodProne": true,
+      "isBridgeOrUnderpass": true
+    },
+    {
+      "id": "E074",
+      "name": "Chaderghat Causeway Bridge",
+      "from": "N39",
+      "to": "N51",
+      "roadClass": "bridge",
+      "distanceKm": 1.01,
+      "baseTimeMin": 2.2,
+      "floodProne": true,
+      "isBridgeOrUnderpass": true
+    },
+    {
+      "id": "E075",
+      "name": "Moosarambagh Low-Level Bridge",
+      "from": "N42",
+      "to": "N53",
+      "roadClass": "bridge",
+      "distanceKm": 0.9,
+      "baseTimeMin": 1.9,
+      "floodProne": true,
+      "isBridgeOrUnderpass": true
+    },
+    {
+      "id": "E076",
+      "name": "PVNR Elevated West Bypass",
+      "from": "N31",
+      "to": "N45",
+      "roadClass": "highway",
+      "distanceKm": 2.65,
+      "baseTimeMin": 3.3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E077",
+      "name": "Bapu Ghat Crossing – Attapur Health Center",
+      "from": "N32",
+      "to": "N45",
+      "roadClass": "secondary",
+      "distanceKm": 1.28,
+      "baseTimeMin": 3,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E078",
+      "name": "Purana Pul Old Bridge",
+      "from": "N35",
+      "to": "N48",
+      "roadClass": "bridge",
+      "distanceKm": 1.01,
+      "baseTimeMin": 2.2,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E079",
+      "name": "Nagole High-Level Crossing",
+      "from": "N43",
+      "to": "N55",
+      "roadClass": "arterial",
+      "distanceKm": 1.84,
+      "baseTimeMin": 3.1,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E080",
+      "name": "Inner Ring East Bypass",
+      "from": "N44",
+      "to": "N56",
+      "roadClass": "highway",
+      "distanceKm": 4.41,
+      "baseTimeMin": 5.5,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E081",
+      "name": "Attapur Health Center – Pillar 143 Inner Ring",
+      "from": "N45",
+      "to": "N46",
+      "roadClass": "arterial",
+      "distanceKm": 1.42,
+      "baseTimeMin": 2.4,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E082",
+      "name": "Pillar 143 Inner Ring – Purana Pul South",
+      "from": "N46",
+      "to": "N48",
+      "roadClass": "secondary",
+      "distanceKm": 1.96,
+      "baseTimeMin": 4.5,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E083",
+      "name": "Pillar 143 Inner Ring – Bahadurpura Zoo Rd",
+      "from": "N46",
+      "to": "N47",
+      "roadClass": "arterial",
+      "distanceKm": 1.82,
+      "baseTimeMin": 3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E084",
+      "name": "Bahadurpura Zoo Rd – Purana Pul South",
+      "from": "N47",
+      "to": "N48",
+      "roadClass": "secondary",
+      "distanceKm": 1.13,
+      "baseTimeMin": 2.6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E085",
+      "name": "Purana Pul South – Nayapul South Head",
+      "from": "N48",
+      "to": "N49",
+      "roadClass": "local",
+      "distanceKm": 1.92,
+      "baseTimeMin": 6.4,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E086",
+      "name": "Bahadurpura Zoo Rd – Charminar Junction",
+      "from": "N47",
+      "to": "N50",
+      "roadClass": "arterial",
+      "distanceKm": 1.87,
+      "baseTimeMin": 3.1,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E087",
+      "name": "Nayapul South Head – Charminar Junction",
+      "from": "N49",
+      "to": "N50",
+      "roadClass": "secondary",
+      "distanceKm": 0.7,
+      "baseTimeMin": 1.6,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E088",
+      "name": "Nayapul South Head – Chaderghat South",
+      "from": "N49",
+      "to": "N51",
+      "roadClass": "local",
+      "distanceKm": 1.73,
+      "baseTimeMin": 5.8,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E089",
+      "name": "Charminar Junction – Chaderghat South",
+      "from": "N50",
+      "to": "N51",
+      "roadClass": "secondary",
+      "distanceKm": 2.3,
+      "baseTimeMin": 5.3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E090",
+      "name": "Chaderghat South – Malakpet Relief Camp",
+      "from": "N51",
+      "to": "N52",
+      "roadClass": "arterial",
+      "distanceKm": 1.11,
+      "baseTimeMin": 1.9,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E091",
+      "name": "Malakpet Relief Camp – Moosarambagh South",
+      "from": "N52",
+      "to": "N53",
+      "roadClass": "local",
+      "distanceKm": 1.5,
+      "baseTimeMin": 5,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E092",
+      "name": "Malakpet Relief Camp – Dilsukhnagar Hub",
+      "from": "N52",
+      "to": "N54",
+      "roadClass": "arterial",
+      "distanceKm": 2.35,
+      "baseTimeMin": 3.9,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E093",
+      "name": "Moosarambagh South – Dilsukhnagar Hub",
+      "from": "N53",
+      "to": "N54",
+      "roadClass": "secondary",
+      "distanceKm": 0.85,
+      "baseTimeMin": 2,
+      "floodProne": true,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E094",
+      "name": "Dilsukhnagar Hub – Kothapet X-Roads",
+      "from": "N54",
+      "to": "N55",
+      "roadClass": "arterial",
+      "distanceKm": 1.7,
+      "baseTimeMin": 2.8,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E095",
+      "name": "Kothapet X-Roads – LB Nagar Junction",
+      "from": "N55",
+      "to": "N56",
+      "roadClass": "highway",
+      "distanceKm": 2.17,
+      "baseTimeMin": 2.7,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E096",
+      "name": "Malakpet Relief Camp – Santoshnagar",
+      "from": "N52",
+      "to": "N57",
+      "roadClass": "arterial",
+      "distanceKm": 2,
+      "baseTimeMin": 3.3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E097",
+      "name": "Santoshnagar – LB Nagar Junction",
+      "from": "N57",
+      "to": "N56",
+      "roadClass": "arterial",
+      "distanceKm": 4.88,
+      "baseTimeMin": 8.1,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E098",
+      "name": "Charminar Junction – Chandrayangutta",
+      "from": "N50",
+      "to": "N58",
+      "roadClass": "arterial",
+      "distanceKm": 2.56,
+      "baseTimeMin": 4.3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E099",
+      "name": "Santoshnagar – Chandrayangutta",
+      "from": "N57",
+      "to": "N58",
+      "roadClass": "arterial",
+      "distanceKm": 2.64,
+      "baseTimeMin": 4.4,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E100",
+      "name": "Chandrayangutta – Falaknuma Bypass",
+      "from": "N58",
+      "to": "N59",
+      "roadClass": "arterial",
+      "distanceKm": 1.65,
+      "baseTimeMin": 2.8,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E101",
+      "name": "Falaknuma Bypass – Aramghar Ring Rd",
+      "from": "N59",
+      "to": "N60",
+      "roadClass": "highway",
+      "distanceKm": 2.61,
+      "baseTimeMin": 3.3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E102",
+      "name": "Attapur Health Center – Aramghar Ring Rd",
+      "from": "N45",
+      "to": "N60",
+      "roadClass": "highway",
+      "distanceKm": 2.34,
+      "baseTimeMin": 2.9,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    },
+    {
+      "id": "E103",
+      "name": "Bahadurpura Zoo Rd – Falaknuma Bypass",
+      "from": "N47",
+      "to": "N59",
+      "roadClass": "secondary",
+      "distanceKm": 2.28,
+      "baseTimeMin": 5.3,
+      "floodProne": false,
+      "isBridgeOrUnderpass": false
+    }
+  ],
+  "depots": [
+    {
+      "id": "DEP-NORTH",
+      "name": "Secunderabad Relief Hub",
+      "area": "Secunderabad",
+      "nodeId": "N13",
+      "lng": 78.501,
+      "lat": 17.439,
+      "inventory": {
+        "water": 6000,
+        "food": 4200,
+        "ors": 5000,
+        "medicine": 950,
+        "blankets": 1800
+      }
+    },
+    {
+      "id": "DEP-EAST",
+      "name": "Uppal Logistics Park",
+      "area": "Uppal",
+      "nodeId": "N18",
+      "lng": 78.56,
+      "lat": 17.402,
+      "inventory": {
+        "water": 4800,
+        "food": 3600,
+        "ors": 3200,
+        "medicine": 620,
+        "blankets": 1500
+      }
+    },
+    {
+      "id": "DEP-WEST",
+      "name": "Tolichowki Staging Depot",
+      "area": "Tolichowki",
+      "nodeId": "N05",
+      "lng": 78.415,
+      "lat": 17.398,
+      "inventory": {
+        "water": 4200,
+        "food": 2800,
+        "ors": 3800,
+        "medicine": 780,
+        "blankets": 1200
+      }
+    }
+  ],
+  "demandPoints": [
+    {
+      "id": "DEM-01",
+      "name": "Osmania General Hospital",
+      "type": "hospital",
+      "area": "Afzal Gunj",
+      "nodeId": "N37",
+      "lng": 78.475,
+      "lat": 17.375,
+      "population": 1450,
+      "vulnerableShare": 0.78,
+      "itemCriticality": 0.95,
+      "hoursSinceLastDelivery": 7.5,
+      "requestedItems": {
+        "water": 500,
+        "food": 350,
+        "ors": 600,
+        "medicine": 180,
+        "blankets": 120
+      }
+    },
+    {
+      "id": "DEM-02",
+      "name": "Malakpet Relief Shelter",
+      "type": "shelter",
+      "area": "Malakpet",
+      "nodeId": "N52",
+      "lng": 78.504,
+      "lat": 17.366,
+      "population": 2100,
+      "vulnerableShare": 0.62,
+      "itemCriticality": 0.85,
+      "hoursSinceLastDelivery": 6.2,
+      "requestedItems": {
+        "water": 800,
+        "food": 650,
+        "ors": 500,
+        "medicine": 90,
+        "blankets": 320
+      }
+    },
+    {
+      "id": "DEM-03",
+      "name": "Chaderghat Riverside Camp",
+      "type": "shelter",
+      "area": "Chaderghat",
+      "nodeId": "N51",
+      "lng": 78.494,
+      "lat": 17.369,
+      "population": 1680,
+      "vulnerableShare": 0.68,
+      "itemCriticality": 0.88,
+      "hoursSinceLastDelivery": 8,
+      "requestedItems": {
+        "water": 650,
+        "food": 500,
+        "ors": 550,
+        "medicine": 110,
+        "blankets": 280
+      }
+    },
+    {
+      "id": "DEM-04",
+      "name": "Amberpet Municipal School",
+      "type": "shelter",
+      "area": "Amberpet",
+      "nodeId": "N40",
+      "lng": 78.514,
+      "lat": 17.386,
+      "population": 980,
+      "vulnerableShare": 0.55,
+      "itemCriticality": 0.76,
+      "hoursSinceLastDelivery": 5,
+      "requestedItems": {
+        "water": 400,
+        "food": 320,
+        "ors": 300,
+        "medicine": 60,
+        "blankets": 200
+      }
+    },
+    {
+      "id": "DEM-05",
+      "name": "Moosarambagh Ward Camp",
+      "type": "village",
+      "area": "Moosarambagh",
+      "nodeId": "N53",
+      "lng": 78.518,
+      "lat": 17.368,
+      "population": 1240,
+      "vulnerableShare": 0.59,
+      "itemCriticality": 0.82,
+      "hoursSinceLastDelivery": 6.8,
+      "requestedItems": {
+        "water": 520,
+        "food": 400,
+        "ors": 420,
+        "medicine": 80,
+        "blankets": 240
+      }
+    },
+    {
+      "id": "DEM-06",
+      "name": "Purana Pul Community Hall",
+      "type": "shelter",
+      "area": "Purana Pul",
+      "nodeId": "N48",
+      "lng": 78.46,
+      "lat": 17.364,
+      "population": 1320,
+      "vulnerableShare": 0.64,
+      "itemCriticality": 0.8,
+      "hoursSinceLastDelivery": 5.8,
+      "requestedItems": {
+        "water": 500,
+        "food": 420,
+        "ors": 400,
+        "medicine": 75,
+        "blankets": 220
+      }
+    },
+    {
+      "id": "DEM-07",
+      "name": "Karwan Old City Shelter",
+      "type": "village",
+      "area": "Karwan",
+      "nodeId": "N33",
+      "lng": 78.438,
+      "lat": 17.374,
+      "population": 890,
+      "vulnerableShare": 0.52,
+      "itemCriticality": 0.74,
+      "hoursSinceLastDelivery": 4.5,
+      "requestedItems": {
+        "water": 360,
+        "food": 280,
+        "ors": 260,
+        "medicine": 50,
+        "blankets": 160
+      }
+    },
+    {
+      "id": "DEM-08",
+      "name": "Nagole Flood Village",
+      "type": "village",
+      "area": "Nagole",
+      "nodeId": "N43",
+      "lng": 78.555,
+      "lat": 17.378,
+      "population": 1120,
+      "vulnerableShare": 0.61,
+      "itemCriticality": 0.79,
+      "hoursSinceLastDelivery": 6,
+      "requestedItems": {
+        "water": 450,
+        "food": 350,
+        "ors": 380,
+        "medicine": 70,
+        "blankets": 190
+      }
+    },
+    {
+      "id": "DEM-09",
+      "name": "Attapur Primary Health Ctr",
+      "type": "hospital",
+      "area": "Attapur",
+      "nodeId": "N45",
+      "lng": 78.429,
+      "lat": 17.357,
+      "population": 760,
+      "vulnerableShare": 0.74,
+      "itemCriticality": 0.91,
+      "hoursSinceLastDelivery": 5.5,
+      "requestedItems": {
+        "water": 300,
+        "food": 220,
+        "ors": 420,
+        "medicine": 140,
+        "blankets": 110
+      }
+    },
+    {
+      "id": "DEM-10",
+      "name": "Koti Trauma & Maternity",
+      "type": "hospital",
+      "area": "Koti",
+      "nodeId": "N27",
+      "lng": 78.484,
+      "lat": 17.384,
+      "population": 920,
+      "vulnerableShare": 0.81,
+      "itemCriticality": 0.93,
+      "hoursSinceLastDelivery": 4.9,
+      "requestedItems": {
+        "water": 340,
+        "food": 240,
+        "ors": 460,
+        "medicine": 160,
+        "blankets": 130
+      }
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "VEH-01",
+      "callsign": "TRUCK-1",
+      "type": "truck",
+      "depotId": "DEP-NORTH",
+      "nodeId": "N13",
+      "lng": 78.501,
+      "lat": 17.439,
+      "capacity": 1800,
+      "speedMultiplier": 1
+    },
+    {
+      "id": "VEH-02",
+      "callsign": "TRUCK-2",
+      "type": "truck",
+      "depotId": "DEP-EAST",
+      "nodeId": "N18",
+      "lng": 78.56,
+      "lat": 17.402,
+      "capacity": 1800,
+      "speedMultiplier": 1
+    },
+    {
+      "id": "VEH-03",
+      "callsign": "TRUCK-3",
+      "type": "truck",
+      "depotId": "DEP-WEST",
+      "nodeId": "N05",
+      "lng": 78.415,
+      "lat": 17.398,
+      "capacity": 1800,
+      "speedMultiplier": 1
+    },
+    {
+      "id": "VEH-04",
+      "callsign": "4X4-ALPHA",
+      "type": "4x4",
+      "depotId": "DEP-NORTH",
+      "nodeId": "N13",
+      "lng": 78.501,
+      "lat": 17.439,
+      "capacity": 950,
+      "speedMultiplier": 1.25
+    },
+    {
+      "id": "VEH-05",
+      "callsign": "4X4-BRAVO",
+      "type": "4x4",
+      "depotId": "DEP-EAST",
+      "nodeId": "N18",
+      "lng": 78.56,
+      "lat": 17.402,
+      "capacity": 950,
+      "speedMultiplier": 1.25
+    },
+    {
+      "id": "VEH-06",
+      "callsign": "4X4-CHARLIE",
+      "type": "4x4",
+      "depotId": "DEP-WEST",
+      "nodeId": "N05",
+      "lng": 78.415,
+      "lat": 17.398,
+      "capacity": 950,
+      "speedMultiplier": 1.25
+    },
+    {
+      "id": "VEH-07",
+      "callsign": "BOAT-01",
+      "type": "boat",
+      "depotId": "DEP-WEST",
+      "nodeId": "N32",
+      "lng": 78.423,
+      "lat": 17.367,
+      "capacity": 650,
+      "speedMultiplier": 0.9
+    }
+  ],
+  "floodPolygons": {
+    "t0": [
+      [
+        [
+          78.41,
+          17.372
+        ],
+        [
+          78.445,
+          17.374
+        ],
+        [
+          78.479,
+          17.375
+        ],
+        [
+          78.517,
+          17.376
+        ],
+        [
+          78.556,
+          17.379
+        ],
+        [
+          78.556,
+          17.372
+        ],
+        [
+          78.517,
+          17.367
+        ],
+        [
+          78.479,
+          17.366
+        ],
+        [
+          78.445,
+          17.366
+        ],
+        [
+          78.41,
+          17.364
+        ],
+        [
+          78.41,
+          17.372
+        ]
+      ]
+    ],
+    "t60": [
+      [
+        [
+          78.408,
+          17.376
+        ],
+        [
+          78.445,
+          17.377
+        ],
+        [
+          78.482,
+          17.379
+        ],
+        [
+          78.519,
+          17.381
+        ],
+        [
+          78.559,
+          17.383
+        ],
+        [
+          78.559,
+          17.368
+        ],
+        [
+          78.519,
+          17.363
+        ],
+        [
+          78.482,
+          17.362
+        ],
+        [
+          78.445,
+          17.362
+        ],
+        [
+          78.408,
+          17.361
+        ],
+        [
+          78.408,
+          17.376
+        ]
+      ]
+    ],
+    "t120": [
+      [
+        [
+          78.406,
+          17.38
+        ],
+        [
+          78.445,
+          17.381
+        ],
+        [
+          78.484,
+          17.383
+        ],
+        [
+          78.521,
+          17.387
+        ],
+        [
+          78.562,
+          17.389
+        ],
+        [
+          78.562,
+          17.364
+        ],
+        [
+          78.521,
+          17.359
+        ],
+        [
+          78.484,
+          17.358
+        ],
+        [
+          78.445,
+          17.358
+        ],
+        [
+          78.406,
+          17.358
+        ],
+        [
+          78.406,
+          17.38
+        ]
+      ]
+    ],
+    "t180": [
+      [
+        [
+          78.404,
+          17.383
+        ],
+        [
+          78.446,
+          17.385
+        ],
+        [
+          78.486,
+          17.387
+        ],
+        [
+          78.524,
+          17.392
+        ],
+        [
+          78.566,
+          17.394
+        ],
+        [
+          78.566,
+          17.36
+        ],
+        [
+          78.524,
+          17.355
+        ],
+        [
+          78.486,
+          17.354
+        ],
+        [
+          78.446,
+          17.354
+        ],
+        [
+          78.404,
+          17.354
+        ],
+        [
+          78.404,
+          17.383
+        ]
+      ]
+    ]
+  }
+}
