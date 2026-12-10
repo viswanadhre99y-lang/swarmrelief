@@ -94,7 +94,9 @@ export function SwarmReliefApp() {
   ]);
 
   return (
-    <main className="relative flex-1 w-full min-h-screen">
+    <>
+    <a className="skip-to-content" href="#main-content">Skip to content</a>
+    <main id="main-content" tabIndex={-1} className="relative flex-1 w-full min-h-screen">
       {(view === "boot" || view === "globe" || view === "deploying") && (
         <GlobeView />
       )}
@@ -145,5 +147,6 @@ export function SwarmReliefApp() {
         )}
       </AnimatePresence>
     </main>
+    </>
   );
 }

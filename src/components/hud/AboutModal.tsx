@@ -63,7 +63,7 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
                 <h2 className="font-display text-base sm:text-lg font-bold tracking-[0.16em] text-[#00e5ff] uppercase">
                   ABOUT SWARMRELIEF // HOW IT WORKS
                 </h2>
-                <p className="mt-1 font-sans text-sm text-[#c8f7ff]/80">
+                <p className="mt-1 font-sans text-sm text-[#a7c4cd]">
                   Deterministic 6-agent disaster relief command center with offline-first simulation.
                 </p>
               </div>
@@ -111,7 +111,7 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
                   <div className="font-display text-xs font-bold text-[#00e5ff]">
                     {agent.name}
                   </div>
-                  <p className="mt-1 font-sans text-xs leading-snug text-[#c8f7ff]/80">
+                  <p className="mt-1 font-sans text-xs leading-snug text-[#a7c4cd]">
                     {agent.rule}
                   </p>
                 </div>
@@ -119,7 +119,7 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
             </div>
 
             {/* Data Sources & Fallback */}
-            <div className="mt-4 rounded-[3px] border border-[#00e5ff]/20 bg-[#020814]/70 p-3 font-mono text-[11px] text-[#c8f7ff]/80 space-y-1">
+            <div className="mt-4 rounded-[3px] border border-[#00e5ff]/20 bg-[#020814]/70 p-3 font-mono text-[11px] text-[#a7c4cd] space-y-1">
               <div>
                 <span className="text-[#00e5ff] font-bold">ROAD GRAPH:</span> Pre-baked Hyderabad Musi River corridor JSON (60 nodes, 103 edges, 3 flood-prone bridges, 3 depots, 10 demand points, 7 vehicles).
               </div>

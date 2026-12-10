@@ -1,35 +1,28 @@
-import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { readJsonBody, RequestBodyError } from "@/lib/requestBody";
 
-interface LlmRequestBody {
-  mode: "sitrep" | "parse_supply";
-  context?: {
-    zoneName?: string;
-    simTimeMin?: number;
-    servedCount?: number;
-    totalDemand?: number;
-    reroutesCount?: number;
-    floodedBridges?: number;
-  };
-  text?: string;
-}
+const SupplySchema = z.object({
+  water: z.number().int().min(0).max(1_000_000),
+  food: z.number().int().min(0).max(1_000_000),
+  ors: z.number().int().min(0).max(1_000_000),
+  medicine: z.number().int().min(0).max(1_000_000),
+  blankets: z.number().int().min(0).max(1_000_000),
+}).strict();
 
-interface ParsedSupply {
-  water: number;
-  food: number;
-  ors: number;
-  medicine: number;
-  blankets: number;
-}
+const ParseSupplyRequestSchema = z.object({
+  mode: z.literal("parse_supply"),
+  text: z.string().trim().min(1).max(12_000),
+}).strict();
+
+type ParsedSupply = z.infer<typeof SupplySchema>;
 
 function regexParseSupplyText(raw: string): ParsedSupply {
   const lower = raw.toLowerCase();
   const extract = (patterns: RegExp[]): number => {
-    for (const re of patterns) {
-      const m = lower.match(re);
-      if (m && m[1]) {
-        const val = parseInt(m[1].replace(/,/g, ""), 10);
-        if (!Number.isNaN(val) && val > 0) return val;
-      }
+    for (const pattern of patterns) {
+      const match = lower.match(pattern);
+      const value = match?.[1] ? Number.parseInt(match[1].replace(/,/g, ""), 10) : 0;
+      if (Number.isFinite(value) && value > 0) return Math.min(value, 1_000_000);
     }
     return 0;
   };
@@ -43,117 +36,76 @@ function regexParseSupplyText(raw: string): ParsedSupply {
   };
 }
 
-function buildFallbackSitrep(ctx: LlmRequestBody["context"]): string {
-  const zone = ctx?.zoneName ?? "Hyderabad Flood, India";
-  const mins = Math.floor(ctx?.simTimeMin ?? 0);
-  const served = ctx?.servedCount ?? 0;
-  const total = ctx?.totalDemand ?? 10;
-  const reroutes = ctx?.reroutesCount ?? 0;
-  const bridges = ctx?.floodedBridges ?? 0;
-  return `SITREP [T+${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}] ${zone}: ${served}/${total} demand points served; ${bridges} Musi bridges flooded; ${reroutes} risk-aware reroutes active.`;
+function fallback(text: string, reason: string): Response {
+  return Response.json({
+    ok: true,
+    mode: "fallback",
+    parsed: regexParseSupplyText(text),
+    text: reason,
+  });
 }
 
-export async function POST(req: NextRequest) {
-  let body: LlmRequestBody;
+export async function POST(request: Request): Promise<Response> {
+  let body: unknown;
   try {
-    body = (await req.json()) as LlmRequestBody;
-  } catch {
-    return NextResponse.json(
-      { ok: false, mode: "fallback", text: "Invalid request payload." },
-      { status: 400 }
-    );
+    body = await readJsonBody(request, 16 * 1024);
+  } catch (error) {
+    const status = error instanceof RequestBodyError ? error.status : 400;
+    return Response.json({ ok: false, error: "Invalid request body." }, { status });
   }
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const parsedRequest = ParseSupplyRequestSchema.safeParse(body);
+  if (!parsedRequest.success) {
+    return Response.json({ ok: false, error: "Invalid supplier message." }, { status: 400 });
+  }
 
-  if (!apiKey) {
-    if (body.mode === "parse_supply") {
-      const parsed = regexParseSupplyText(body.text ?? "");
-      return NextResponse.json({
-        ok: true,
-        mode: "fallback",
-        parsed,
-        text: "Parsed via deterministic regex fallback (no LLM key configured).",
-      });
-    }
-    return NextResponse.json({
-      ok: true,
-      mode: "fallback",
-      text: buildFallbackSitrep(body.context),
-    });
+  const { text } = parsedRequest.data;
+  const apiKey = process.env.GEMINI_API_KEY;
+  const model = process.env.GEMINI_MODEL;
+  if (!apiKey || !model) {
+    return fallback(text, "Parsed via deterministic fallback (Gemini is not configured).");
   }
 
   try {
-    const prompt =
-      body.mode === "parse_supply"
-        ? `Extract relief stock quantities as JSON {"water":number,"food":number,"ors":number,"medicine":number,"blankets":number} from this supplier message. Return ONLY JSON.\nMessage: ${body.text ?? ""}`
-        : `Write a crisp 1-sentence tactical disaster relief sitrep for ${body.context?.zoneName ?? "Hyderabad"} at T+${Math.floor(body.context?.simTimeMin ?? 0)} min: ${body.context?.servedCount ?? 0}/${body.context?.totalDemand ?? 10} served, ${body.context?.floodedBridges ?? 0} bridges flooded, ${body.context?.reroutesCount ?? 0} reroutes.`;
-
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: "claude-3-5-haiku-latest",
-        max_tokens: 180,
-        messages: [{ role: "user", content: prompt }],
-      }),
-      signal: AbortSignal.timeout(4000),
-    });
-
-    if (!res.ok) {
-      throw new Error(`Anthropic HTTP ${res.status}`);
-    }
-
-    const data = (await res.json()) as {
-      content?: Array<{ type: string; text?: string }>;
-    };
-    const rawText =
-      data.content?.find((c) => c.type === "text")?.text?.trim() ?? "";
-
-    if (body.mode === "parse_supply") {
-      try {
-        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-        const parsed = jsonMatch
-          ? (JSON.parse(jsonMatch[0]) as ParsedSupply)
-          : regexParseSupplyText(body.text ?? "");
-        return NextResponse.json({
-          ok: true,
-          mode: "llm",
-          parsed,
-          text: "Parsed via Claude API.",
-        });
-      } catch {
-        return NextResponse.json({
-          ok: true,
-          mode: "fallback",
-          parsed: regexParseSupplyText(body.text ?? ""),
-          text: "Parsed via regex fallback.",
-        });
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+          contents: [{
+            role: "user",
+            parts: [{
+              text: `Extract only the relief item quantities from this supplier message. Return a JSON object with integer values for water, food, ors, medicine, blankets. Use zero for missing items. Do not exceed 1000000 per value. Message: ${text}`,
+            }],
+          }],
+          generationConfig: { temperature: 0, maxOutputTokens: 120, responseMimeType: "application/json" },
+        }),
+        signal: AbortSignal.timeout(4_000),
       }
-    }
+    );
+    if (!response.ok) return fallback(text, "Parsed via deterministic fallback (Gemini request failed).");
 
-    return NextResponse.json({
-      ok: true,
-      mode: "llm",
-      text: rawText || buildFallbackSitrep(body.context),
-    });
-  } catch {
-    if (body.mode === "parse_supply") {
-      return NextResponse.json({
-        ok: true,
-        mode: "fallback",
-        parsed: regexParseSupplyText(body.text ?? ""),
-        text: "Parsed via regex fallback (LLM timeout/error).",
-      });
+    const responseSchema = z.object({
+      candidates: z.array(z.object({
+        content: z.object({ parts: z.array(z.object({ text: z.string().optional() })).optional() }).optional(),
+      }).passthrough()).optional(),
+    }).passthrough();
+    const raw: unknown = await response.json();
+    const generated = responseSchema.safeParse(raw).data?.candidates?.[0]?.content?.parts
+      ?.map((part) => part.text ?? "").join(" ").trim();
+    if (!generated) return fallback(text, "Parsed via deterministic fallback (empty Gemini response).");
+
+    let candidate: unknown;
+    try {
+      candidate = JSON.parse(generated.replace(/^```(?:json)?\s*|\s*```$/g, "")) as unknown;
+    } catch {
+      return fallback(text, "Parsed via deterministic fallback (invalid Gemini response).");
     }
-    return NextResponse.json({
-      ok: true,
-      mode: "fallback",
-      text: buildFallbackSitrep(body.context),
-    });
+    const parsed = SupplySchema.safeParse(candidate);
+    if (!parsed.success) return fallback(text, "Parsed via deterministic fallback (invalid Gemini quantities).");
+    return Response.json({ ok: true, mode: "gemini", parsed: parsed.data, text: "Parsed via Gemini API." });
+  } catch {
+    return fallback(text, "Parsed via deterministic fallback (Gemini timeout or error).");
   }
 }

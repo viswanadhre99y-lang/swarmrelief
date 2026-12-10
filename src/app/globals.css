@@ -29,6 +29,42 @@ body {
   color: #c8f7ff;
 }
 
+/* Keep keyboard focus visible across native controls and custom map controls. */
+:where(a, button, input, select, textarea, [role="tab"], [tabindex]):focus-visible {
+  outline: 3px solid #00e5ff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px #02060d;
+}
+
+.skip-to-content {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border: 2px solid #00e5ff;
+  border-radius: 3px;
+  background: #02060d;
+  color: #c8f7ff;
+  padding: 0.65rem 0.9rem;
+  font: 700 0.875rem/1.2 ui-monospace, monospace;
+}
+
+.skip-to-content:focus-visible {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Faint hex-grid background */
 .hud-hex-grid {
   background-color: #02060d;
@@ -179,10 +215,10 @@ body {
 
 .maplibregl-ctrl-attrib {
   background: rgba(2, 6, 13, 0.7) !important;
-  color: rgba(200, 247, 255, 0.55) !important;
+  color: #a7c4cd !important;
   font-size: 10px !important;
 }
 
 .maplibregl-ctrl-attrib a {
-  color: rgba(0, 229, 255, 0.75) !important;
+  color: #00e5ff !important;
 }

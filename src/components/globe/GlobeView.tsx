@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { DISASTER_ZONES, DisasterZone } from "@/data/zones";
 import { useSwarmStore } from "@/store/swarmStore";
 import { HudPanel } from "@/components/hud/HudPanel";
+import { GlobeHeader } from "./GlobeHeader";
 import { ArcReactorRing } from "@/components/hud/ArcReactorRing";
 
 const GlobeCanvas = dynamic(
@@ -87,63 +88,14 @@ export function GlobeView() {
 
   return (
     <div className="relative flex min-h-screen lg:h-screen w-full flex-col overflow-x-hidden lg:overflow-hidden">
-      {/* Top World Command Header */}
-      <motion.header
-        initial={{ opacity: 0, y: -16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="hud-glass relative z-20 mx-3 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[4px] px-4 py-2.5"
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          <ArcReactorRing size={38} />
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="font-display text-base sm:text-lg font-bold tracking-[0.18em] text-[#00e5ff] uppercase">
-                SWARMRELIEF
-              </h1>
-              <span className="rounded-[2px] border border-[#00ff9d]/40 bg-[#00ff9d]/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#00ff9d]">
-                6/6 AGENTS ONLINE
-              </span>
-            </div>
-            <p className="font-sans text-xs sm:text-sm text-[#c8f7ff]/80 truncate">
-              Autonomous 6-agent disaster relief command center — select a zone to deploy swarm
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-          <button
-            type="button"
-            onClick={() => {
-              startGuidedDemo();
-              const hyd = DISASTER_ZONES.find((z) => z.id === "hyderabad") ?? DISASTER_ZONES[0];
-              handleZoneSelect(hyd);
-            }}
-            disabled={Boolean(flyingZoneId) || guidedDemoActive}
-            aria-label="Run Guided Demo"
-            className="rounded-[2px] border border-[#00ff9d]/70 bg-[#00ff9d]/18 px-3 py-1 font-bold tracking-wider text-[#00ff9d] shadow-[0_0_14px_rgba(0,255,157,0.28)] hover:bg-[#00ff9d]/28 transition-colors cursor-pointer disabled:opacity-50"
-          >
-            GUIDED DEMO
-          </button>
-          <button
-            type="button"
-            onClick={() => setAboutOpen(true)}
-            aria-label="About and How It Works"
-            className="rounded-[2px] border border-[#00e5ff]/45 bg-[#02060d]/85 px-3 py-1 font-bold tracking-wider text-[#00e5ff] hover:bg-[#00e5ff]/15 transition-colors cursor-pointer"
-          >
-            ABOUT / HOW IT WORKS
-          </button>
-          <span className="hidden md:inline-block rounded-[2px] border border-[#00e5ff]/25 bg-[#02060d]/70 px-2.5 py-1 text-[#c8f7ff]/85">
-            ACTIVE ZONES: {DISASTER_ZONES.length}
-          </span>
-          <span
-            aria-label="UTC clock"
-            className="rounded-[2px] border border-[#00e5ff]/35 bg-[#02060d]/80 px-2.5 py-1 text-[#00e5ff]"
-          >
-            {utcClock}
-          </span>
-        </div>
-      </motion.header>
+      <GlobeHeader
+        flyingZoneId={flyingZoneId}
+        guidedDemoActive={guidedDemoActive}
+        utcClock={utcClock}
+        onGuidedDemo={() => startGuidedDemo()}
+        onAbout={() => setAboutOpen(true)}
+        onSelectZone={handleZoneSelect}
+      />
 
       {/* Main World Grid: Left Zone List + Center 3D Globe */}
       <div className="relative flex-1 grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-3 p-3 min-h-0">
@@ -193,7 +145,7 @@ export function GlobeView() {
                         {zone.name}
                       </span>
                     </div>
-                    <p className="mt-1 font-sans text-xs text-[#c8f7ff]/75">
+                    <p className="mt-1 font-sans text-xs text-[#a7c4cd]">
                       {zone.hazardType}
                     </p>
                   </div>
@@ -209,7 +161,7 @@ export function GlobeView() {
                   </span>
                 </div>
 
-                <div className="mt-2.5 flex items-center justify-between border-t border-[#00e5ff]/15 pt-2 font-mono text-[11px] text-[#c8f7ff]/75">
+                <div className="mt-2.5 flex items-center justify-between border-t border-[#00e5ff]/15 pt-2 font-mono text-[11px] text-[#a7c4cd]">
                   <span>POP: {formatPopulation(zone.affectedPopulation)}</span>
                   <span className="text-[#00e5ff]">
                     SEV {zone.severityScore.toFixed(1)}/10
@@ -290,10 +242,10 @@ export function GlobeView() {
                   <p className="mt-1 font-sans text-xs font-semibold text-[#c8f7ff]">
                     {activeHoverZone.hazardType}
                   </p>
-                  <p className="mt-1 font-sans text-[11px] leading-snug text-[#c8f7ff]/75">
+                  <p className="mt-1 font-sans text-[11px] leading-snug text-[#a7c4cd]">
                     {activeHoverZone.summary}
                   </p>
-                  <div className="mt-2 flex items-center justify-between border-t border-[#00e5ff]/20 pt-1.5 font-mono text-[10px] text-[#c8f7ff]/80">
+                  <div className="mt-2 flex items-center justify-between border-t border-[#00e5ff]/20 pt-1.5 font-mono text-[10px] text-[#a7c4cd]">
                     <span>
                       AFFECTED: {formatPopulation(activeHoverZone.affectedPopulation)}
                     </span>
@@ -307,7 +259,7 @@ export function GlobeView() {
           </AnimatePresence>
 
           {/* Bottom-left coordinate telemetry strip */}
-          <div className="pointer-events-none absolute bottom-3 left-3 z-20 rounded-[2px] border border-[#00e5ff]/25 bg-[#02060d]/80 px-2.5 py-1 font-mono text-[11px] text-[#c8f7ff]/75">
+          <div className="pointer-events-none absolute bottom-3 left-3 z-20 rounded-[2px] border border-[#00e5ff]/25 bg-[#02060d]/80 px-2.5 py-1 font-mono text-[11px] text-[#a7c4cd]">
             {flyingZoneId
               ? `TARGET LOCKED: ${activeHoverZone?.name.toUpperCase()} // FLYING CAMERA...`
               : "ORBIT TELEMETRY: DRAG TO ROTATE • CLICK ANY MARKER TO DIVE"}

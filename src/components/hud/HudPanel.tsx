@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 import { motion } from "framer-motion";
 
 export type HudAccent = "cyan" | "amber" | "red" | "green";
@@ -91,6 +91,7 @@ export function HudPanel({
 }: HudPanelProps) {
   const styles = ACCENT_MAP[accent];
   const offset = getInitialOffset(direction);
+  const headingId = useId();
 
   return (
     <motion.section
@@ -98,6 +99,7 @@ export function HudPanel({
       animate={{ opacity: 1, x: 0, y: 0 }}
       transition={{ duration: 0.42, delay, ease: [0.22, 1, 0.36, 1] }}
       className={`relative rounded-[4px] ${styles.glass} ${className}`}
+      aria-labelledby={title ? headingId : undefined}
     >
       {/* Glowing HUD corner brackets */}
       <span
@@ -123,6 +125,7 @@ export function HudPanel({
             <div className="min-w-0 flex items-center gap-2">
               {title && (
                 <h2
+                  id={headingId}
                   className={`font-display text-xs font-bold tracking-[0.16em] uppercase truncate ${styles.title}`}
                 >
                   {title}
@@ -139,7 +142,7 @@ export function HudPanel({
             {headerRight && <div className="shrink-0">{headerRight}</div>}
           </div>
           {subtitle && (
-            <p className="mt-0.5 font-sans text-xs tracking-wide text-[#c8f7ff]/65 truncate">
+            <p className="mt-0.5 font-sans text-xs tracking-wide text-[#a7c4cd] truncate">
               {subtitle}
             </p>
           )}

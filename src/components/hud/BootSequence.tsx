@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArcReactorRing } from "./ArcReactorRing";
 
 interface BootSequenceProps {
@@ -16,11 +16,16 @@ const LINE_TWO = "SWARM AGENTS: 6/6 ONLINE";
  * "JARVIS-LINK ONLINE", then "SWARM AGENTS: 6/6 ONLINE" typing in, then fades into globe.
  */
 export function BootSequence({ onComplete }: BootSequenceProps) {
+  const reducedMotion = useReducedMotion();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [typedOne, setTypedOne] = useState("");
   const [typedTwo, setTypedTwo] = useState("");
 
   useEffect(() => {
+    if (reducedMotion) {
+      onComplete();
+      return;
+    }
     let cancelled = false;
     let last = performance.now();
     let elapsed = 0;
@@ -62,7 +67,7 @@ export function BootSequence({ onComplete }: BootSequenceProps) {
       cancelled = true;
       window.clearInterval(interval);
     };
-  }, [onComplete]);
+  }, [onComplete, reducedMotion]);
 
   return (
     <motion.div
@@ -102,7 +107,7 @@ export function BootSequence({ onComplete }: BootSequenceProps) {
 
             <div
               className={`flex items-center gap-2 transition-opacity duration-200 ${
-                step >= 2 ? "opacity-100 text-[#00ff9d]" : "opacity-25 text-[#c8f7ff]/40"
+                step >= 2 ? "opacity-100 text-[#00ff9d]" : "text-[#a7c4cd]"
               }`}
             >
               <span
@@ -119,7 +124,7 @@ export function BootSequence({ onComplete }: BootSequenceProps) {
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-between text-[11px] font-mono text-[#c8f7ff]/60">
+          <div className="mt-4 flex items-center justify-between text-[11px] font-mono text-[#a7c4cd]">
             <span>DETERMINISTIC ENGINE READY</span>
             <button
               type="button"

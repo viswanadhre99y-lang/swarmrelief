@@ -126,7 +126,7 @@ export function GlobeCanvas({
           <p className="font-mono text-xs text-[#00e5ff] uppercase tracking-widest">
             TACTICAL PROJECTION MODE
           </p>
-          <p className="mt-1 font-sans text-xs text-[#c8f7ff]/70">
+          <p className="mt-1 font-sans text-xs text-[#a7c4cd]">
             Select any active disaster zone on the left panel to deploy the swarm.
           </p>
         </div>

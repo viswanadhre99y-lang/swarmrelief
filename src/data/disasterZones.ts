@@ -1,0 +1,81 @@
+import { DisasterZone } from "./zones";
+
+export const DISASTER_ZONES: DisasterZone[] = [
+  {
+    id: "hyderabad",
+    name: "Hyderabad Flood, India",
+    shortName: "Hyderabad",
+    country: "India",
+    hazardType: "Musi River Flash Flood",
+    lat: 17.385,
+    lng: 78.4867,
+    zoom: 12.2,
+    affectedPopulation: 420000,
+    severityScore: 9.2,
+    severityLevel: "CRITICAL",
+    summary:
+      "Musi river corridor surge threatening low-lying bridges, underpasses, and East/South hospital access.",
+    isPriority: true,
+  },
+  {
+    id: "kerala",
+    name: "Kerala Floods, India",
+    shortName: "Kerala",
+    country: "India",
+    hazardType: "Coastal & Backwater Inundation",
+    lat: 9.9312,
+    lng: 76.2673,
+    zoom: 11.4,
+    affectedPopulation: 310000,
+    severityScore: 8.4,
+    severityLevel: "SEVERE",
+    summary:
+      "Monsoon surge across Ernakulam backwaters isolating coastal clinics and island shelters.",
+  },
+  {
+    id: "assam",
+    name: "Assam Brahmaputra Flood, India",
+    shortName: "Assam",
+    country: "India",
+    hazardType: "Riverine Embankment Breach",
+    lat: 26.1445,
+    lng: 91.7362,
+    zoom: 11.2,
+    affectedPopulation: 540000,
+    severityScore: 8.8,
+    severityLevel: "CRITICAL",
+    summary:
+      "Brahmaputra high-water breach cutting rural feeder roads and highland relief staging.",
+  },
+  {
+    id: "mozambique",
+    name: "Mozambique Cyclone",
+    shortName: "Beira",
+    country: "Mozambique",
+    hazardType: "Cyclone Landfall & Storm Surge",
+    lat: -19.8436,
+    lng: 34.8389,
+    zoom: 11.5,
+    affectedPopulation: 285000,
+    severityScore: 8.1,
+    severityLevel: "HIGH",
+    summary:
+      "Coastal storm surge damaging port access corridors and peri-urban medical shelters.",
+  },
+  {
+    id: "bangladesh",
+    name: "Bangladesh Delta Flood",
+    shortName: "Khulna",
+    country: "Bangladesh",
+    hazardType: "Tidal Surge & Monsoon Overflow",
+    lat: 22.8456,
+    lng: 89.5403,
+    zoom: 11.3,
+    affectedPopulation: 680000,
+    severityScore: 9.0,
+    severityLevel: "CRITICAL",
+    summary:
+      "Delta tidal surge submerging river crossings; boat and 4x4 amphibious dispatch prioritized.",
+  },
+];
+

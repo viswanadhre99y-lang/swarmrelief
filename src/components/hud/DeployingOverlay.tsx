@@ -65,7 +65,7 @@ export function DeployingOverlay({ zone, onComplete }: DeployingOverlayProps) {
         <h2 className="mt-4 font-display text-lg font-bold tracking-[0.2em] text-[#00e5ff] uppercase animate-hud-flicker">
           DEPLOYING SWARM...
         </h2>
-        <p className="mt-1 font-mono text-xs text-[#c8f7ff]/80">
+        <p className="mt-1 font-mono text-xs text-[#a7c4cd]">
           TARGET: {zone.name.toUpperCase()} ({zone.lat.toFixed(3)}, {zone.lng.toFixed(3)})
         </p>
 
@@ -78,7 +78,7 @@ export function DeployingOverlay({ zone, onComplete }: DeployingOverlayProps) {
                 className={`rounded-[3px] border px-2.5 py-2 font-mono text-[11px] transition-all duration-150 ${
                   isLit
                     ? "border-[#00ff9d]/70 bg-[#00ff9d]/12 text-[#00ff9d] shadow-[0_0_12px_rgba(0,255,157,0.25)]"
-                    : "border-[#00e5ff]/20 bg-[#020814]/70 text-[#c8f7ff]/40"
+                    : "border-[#00e5ff]/20 bg-[#020814]/70 text-[#a7c4cd]"
                 }`}
               >
                 <div className="flex items-center justify-center gap-1.5">
