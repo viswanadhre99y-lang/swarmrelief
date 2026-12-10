@@ -1,4 +1,4 @@
-import { ScenarioEdge, ScenarioNode } from "@/types/scenario";
+import { ScenarioEdge, ScenarioNode, VehicleType } from "@/types/scenario";
 
 export interface DijkstraResult {
   nodeIds: string[];
@@ -6,6 +6,7 @@ export interface DijkstraResult {
   coordinates: [number, number][];
   totalTimeMin: number;
   totalDistanceKm: number;
+  maxRisk: number;
 }
 
 interface AdjEntry {
@@ -14,15 +15,18 @@ interface AdjEntry {
 }
 
 /**
- * Deterministic Dijkstra shortest path over the scenario road graph.
- * In Step 5, minimizes base travel time / speedMultiplier.
+ * Deterministic Risk-Aware Dijkstra shortest path (Section 7):
+ * - edge_cost = baseTimeMin * (1 + 6 * risk)
+ * - Blocked if risk > 0.80 for land vehicles (truck, 4x4); boats can pass flood-prone edges.
  */
 export function computeDijkstraRoute(
   nodes: ScenarioNode[],
   edges: ScenarioEdge[],
   startNodeId: string,
   endNodeId: string,
-  speedMultiplier = 1
+  speedMultiplier = 1,
+  edgeRisks: Record<string, number> = {},
+  vehicleType: VehicleType = "truck"
 ): DijkstraResult | null {
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
   if (!nodeMap.has(startNodeId) || !nodeMap.has(endNodeId)) return null;
@@ -35,6 +39,7 @@ export function computeDijkstraRoute(
       coordinates: [[n.lng, n.lat]],
       totalTimeMin: 0,
       totalDistanceKm: 0,
+      maxRisk: 0,
     };
   }
 
@@ -46,12 +51,17 @@ export function computeDijkstraRoute(
   }
 
   const dist = new Map<string, number>();
+  const timeAcc = new Map<string, number>();
   const prevNode = new Map<string, string>();
   const prevEdge = new Map<string, ScenarioEdge>();
   const visited = new Set<string>();
 
-  for (const n of nodes) dist.set(n.id, Infinity);
+  for (const n of nodes) {
+    dist.set(n.id, Infinity);
+    timeAcc.set(n.id, Infinity);
+  }
   dist.set(startNodeId, 0);
+  timeAcc.set(startNodeId, 0);
 
   while (visited.size < nodes.length) {
     let bestId: string | null = null;
@@ -72,10 +82,21 @@ export function computeDijkstraRoute(
 
     for (const { to, edge } of neighbors) {
       if (visited.has(to)) continue;
-      const stepTime = edge.baseTimeMin / Math.max(0.25, speedMultiplier);
-      const alt = bestCost + stepTime;
+      const risk = edgeRisks[edge.id] ?? 0;
+
+      // Land vehicles cannot cross flooded edges (risk > 0.80)
+      if (risk > 0.8 && vehicleType !== "boat") {
+        continue;
+      }
+
+      const baseStep = edge.baseTimeMin / Math.max(0.25, speedMultiplier);
+      const effectiveRisk = vehicleType === "boat" ? risk * 0.2 : risk;
+      const weightedCost = baseStep * (1 + 6 * effectiveRisk);
+      const alt = bestCost + weightedCost;
+
       if (alt < (dist.get(to) ?? Infinity)) {
         dist.set(to, alt);
+        timeAcc.set(to, (timeAcc.get(bestId) ?? 0) + baseStep);
         prevNode.set(to, bestId);
         prevEdge.set(to, edge);
       }
@@ -87,6 +108,7 @@ export function computeDijkstraRoute(
   const nodeIds: string[] = [];
   const edgeIds: string[] = [];
   let totalDistanceKm = 0;
+  let maxRisk = 0;
   let cur: string | undefined = endNodeId;
 
   while (cur) {
@@ -95,6 +117,7 @@ export function computeDijkstraRoute(
     if (edge) {
       edgeIds.unshift(edge.id);
       totalDistanceKm += edge.distanceKm;
+      maxRisk = Math.max(maxRisk, edgeRisks[edge.id] ?? 0);
     }
     cur = prevNode.get(cur);
   }
@@ -108,7 +131,8 @@ export function computeDijkstraRoute(
     nodeIds,
     edgeIds,
     coordinates,
-    totalTimeMin: Number((dist.get(endNodeId) ?? 0).toFixed(1)),
+    totalTimeMin: Number((timeAcc.get(endNodeId) ?? 0).toFixed(1)),
     totalDistanceKm: Number(totalDistanceKm.toFixed(2)),
+    maxRisk: Number(maxRisk.toFixed(2)),
   };
 }

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { DISASTER_ZONES, DisasterZone } from "@/data/zones";
+import { computeEdgeRisks } from "@/lib/floodEngine";
 import { computeDijkstraRoute } from "@/lib/routing";
 import { computeDemandUrgency, getScenarioData } from "@/lib/scenarioLoader";
 import {
@@ -28,9 +29,14 @@ function buildScenarioRuntime(zoneId: string): {
   depots: Depot[];
   demandPoints: DemandRuntime[];
   vehicles: VehicleRuntime[];
+  edgeRisks: Record<string, number>;
+  floodedBridgeIds: string[];
+  reroutesCount: number;
+  timeLostMin: number;
   logs: SimLogEntry[];
 } {
   const scenario = getScenarioData(zoneId);
+  const edgeRisks = computeEdgeRisks(scenario, 0);
   const nodeMap = new Map<string, ScenarioNode>(
     scenario.nodes.map((n) => [n.id, n])
   );
@@ -60,7 +66,7 @@ function buildScenarioRuntime(zoneId: string): {
       agent: "SENSING",
       agentColor: "#00e5ff",
       message: `${scenario.name}: ${scenario.nodes.length} nodes, ${scenario.edges.length} edges, 3 flood-prone bridges mapped.`,
-      reason: "Musi river corridor road graph loaded",
+      reason: "Musi river corridor flood horizon initialized",
       score: "0.96",
       severity: "info",
     },
@@ -76,10 +82,9 @@ function buildScenarioRuntime(zoneId: string): {
     },
   ];
 
-  // Assign each of the 7 vehicles to a distinct top-priority demand point using Dijkstra
+  // Greedy Dispatch: assign 7 vehicles to top 7 demand points via risk-aware Dijkstra
   const assignedDemandIds = new Set<string>();
   const vehicles: VehicleRuntime[] = scenario.vehicles.map((seed) => {
-    // Pick nearest unassigned demand point from top remaining priorities
     let chosenDemand: DemandRuntime | null = null;
     let chosenRoute: ReturnType<typeof computeDijkstraRoute> = null;
 
@@ -90,7 +95,9 @@ function buildScenarioRuntime(zoneId: string): {
         scenario.edges,
         seed.nodeId,
         dp.nodeId,
-        seed.speedMultiplier
+        seed.speedMultiplier,
+        edgeRisks,
+        seed.type
       );
       if (route) {
         chosenDemand = dp;
@@ -116,7 +123,7 @@ function buildScenarioRuntime(zoneId: string): {
         agent: "ROUTING -> DISPATCH",
         agentColor: "#00ff9d",
         message: `${seed.callsign} (${seed.type.toUpperCase()}) routed to ${chosenDemand.name} (${chosenRoute.totalTimeMin}m, ${chosenRoute.totalDistanceKm}km).`,
-        reason: `Dijkstra shortest path across ${chosenRoute.edgeIds.length} edges`,
+        reason: `edge_cost = time*(1+6*risk), maxRisk=${chosenRoute.maxRisk.toFixed(2)}`,
         score: chosenDemand.urgencyScore.toFixed(2),
         severity: "info",
       });
@@ -157,7 +164,17 @@ function buildScenarioRuntime(zoneId: string): {
     };
   });
 
-  return { scenario, depots, demandPoints, vehicles, logs };
+  return {
+    scenario,
+    depots,
+    demandPoints,
+    vehicles,
+    edgeRisks,
+    floodedBridgeIds: [],
+    reroutesCount: 0,
+    timeLostMin: 0,
+    logs,
+  };
 }
 
 interface SwarmState {
@@ -171,12 +188,19 @@ interface SwarmState {
   muted: boolean;
   rightTab: RightPanelTab;
   approvalModalOpen: boolean;
+  aboutOpen: boolean;
+  guidedDemoActive: boolean;
+  guidedDemoCaption: string | null;
   lastActionNotice: string | null;
 
   scenario: ScenarioData;
   depots: Depot[];
   demandPoints: DemandRuntime[];
   vehicles: VehicleRuntime[];
+  edgeRisks: Record<string, number>;
+  floodedBridgeIds: string[];
+  reroutesCount: number;
+  timeLostMin: number;
   logs: SimLogEntry[];
 
   finishBoot: () => void;
@@ -192,6 +216,10 @@ interface SwarmState {
   toggleMute: () => void;
   setRightTab: (tab: RightPanelTab) => void;
   setApprovalModalOpen: (open: boolean) => void;
+  setAboutOpen: (open: boolean) => void;
+  startGuidedDemo: () => void;
+  stopGuidedDemo: () => void;
+  setGuidedDemoCaption: (caption: string | null) => void;
   setLastActionNotice: (msg: string | null) => void;
   getSelectedZone: () => DisasterZone;
 }
@@ -209,12 +237,19 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
   muted: true,
   rightTab: "demand",
   approvalModalOpen: false,
+  aboutOpen: false,
+  guidedDemoActive: false,
+  guidedDemoCaption: null,
   lastActionNotice: null,
 
   scenario: initialRuntime.scenario,
   depots: initialRuntime.depots,
   demandPoints: initialRuntime.demandPoints,
   vehicles: initialRuntime.vehicles,
+  edgeRisks: initialRuntime.edgeRisks,
+  floodedBridgeIds: initialRuntime.floodedBridgeIds,
+  reroutesCount: initialRuntime.reroutesCount,
+  timeLostMin: initialRuntime.timeLostMin,
   logs: initialRuntime.logs,
 
   finishBoot: () => set({ view: "globe" }),
@@ -249,6 +284,8 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
       view: "globe",
       simRunning: false,
       approvalModalOpen: false,
+      guidedDemoActive: false,
+      guidedDemoCaption: null,
       lastActionNotice: null,
     }),
   setSimSpeed: (simSpeed) => set({ simSpeed }),
@@ -258,10 +295,13 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
     const runtime = buildScenarioRuntime(selectedZoneId);
     set({
       simRunning: true,
+      simSpeed: 1,
       simTimeMin: 0,
       simTick: 0,
       approvalModalOpen: false,
-      lastActionNotice: null,
+      guidedDemoActive: false,
+      guidedDemoCaption: null,
+      lastActionNotice: "Scenario reset to T+00:00.",
       ...runtime,
     });
   },
@@ -276,9 +316,14 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
 
     const nextSimTimeMin = state.simTimeMin + dtSimMin;
     const nextSimTick = Math.floor(nextSimTimeMin);
+    const tickChanged = nextSimTick > state.simTick;
     const tsLabel = formatSimTime(nextSimTimeMin);
 
     const { scenario } = state;
+    const nextEdgeRisks = tickChanged
+      ? computeEdgeRisks(scenario, nextSimTimeMin)
+      : state.edgeRisks;
+
     const nodeMap = new Map<string, ScenarioNode>(
       scenario.nodes.map((n) => [n.id, n])
     );
@@ -292,9 +337,96 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
     }));
     const nextDemand = state.demandPoints.map((dp) => ({ ...dp }));
     const newLogs: SimLogEntry[] = [];
+    const nextFloodedBridges = [...state.floodedBridgeIds];
+    let nextReroutesCount = state.reroutesCount;
+    let nextTimeLostMin = state.timeLostMin;
+
+    // Step 6: Sensing Agent checks if any bridge just crossed risk > 0.80
+    if (tickChanged) {
+      for (const edge of scenario.edges) {
+        if (!edge.isBridgeOrUnderpass) continue;
+        const risk = nextEdgeRisks[edge.id] ?? 0;
+        if (risk > 0.8 && !nextFloodedBridges.includes(edge.id)) {
+          nextFloodedBridges.push(edge.id);
+          newLogs.push({
+            id: `flood-bridge-${edge.id}-${nextSimTick}`,
+            ts: tsLabel,
+            agent: "SENSING",
+            agentColor: "#ff3d3d",
+            message: `${edge.name} flooded (risk ${risk.toFixed(2)} > 0.80); blocked for trucks/4x4s.`,
+            reason: "Musi flood polygon engulfed bridge deck",
+            score: risk.toFixed(2),
+            severity: "critical",
+          });
+        }
+      }
+    }
 
     const nextVehicles: VehicleRuntime[] = state.vehicles.map((veh) => {
       const v = { ...veh };
+
+      // Step 7: Risk-aware reroute check if any upcoming edge on land vehicle's route is now blocked
+      if (
+        tickChanged &&
+        v.status === "en_route" &&
+        v.type !== "boat" &&
+        v.targetDemandId
+      ) {
+        const remainingEdges = v.routeEdgeIds.slice(v.segmentIndex);
+        const blockedEdgeId = remainingEdges.find(
+          (eid) => (nextEdgeRisks[eid] ?? 0) > 0.8
+        );
+        if (blockedEdgeId) {
+          const blockedEdge = edgeMap.get(blockedEdgeId);
+          const reroute = computeDijkstraRoute(
+            scenario.nodes,
+            scenario.edges,
+            v.nodeId,
+            scenario.demandPoints.find((d) => d.id === v.targetDemandId)
+              ?.nodeId ?? v.nodeId,
+            v.speedMultiplier,
+            nextEdgeRisks,
+            v.type
+          );
+
+          if (reroute && reroute.edgeIds.length > 0) {
+            const firstEdge = edgeMap.get(reroute.edgeIds[0]);
+            const oldEta = v.etaMin;
+            const delta = Math.max(0, Number((reroute.totalTimeMin - oldEta).toFixed(1)));
+            nextReroutesCount += 1;
+            nextTimeLostMin = Number((nextTimeLostMin + delta).toFixed(1));
+
+            v.routeNodeIds = reroute.nodeIds;
+            v.routeEdgeIds = reroute.edgeIds;
+            v.routeCoordinates = reroute.coordinates;
+            v.segmentIndex = 0;
+            v.segmentElapsedMin = 0;
+            v.segmentDurationMin = firstEdge
+              ? firstEdge.baseTimeMin / Math.max(0.25, v.speedMultiplier)
+              : 1;
+            v.etaMin = reroute.totalTimeMin;
+
+            const curNode = nodeMap.get(v.nodeId);
+            if (curNode) {
+              v.lng = curNode.lng;
+              v.lat = curNode.lat;
+            }
+
+            newLogs.push({
+              id: `reroute-${v.id}-${nextSimTick}`,
+              ts: tsLabel,
+              agent: "ROUTING -> DISPATCH",
+              agentColor: "#ffb300",
+              message: `${blockedEdge?.name ?? blockedEdgeId} risk ${(
+                nextEdgeRisks[blockedEdgeId] ?? 0.82
+              ).toFixed(2)}; ${v.callsign} rerouted (+${delta.toFixed(1)}m).`,
+              reason: "edge_cost = time*(1+6*risk), dry bypass selected",
+              score: reroute.maxRisk.toFixed(2),
+              severity: "warn",
+            });
+          }
+        }
+      }
 
       if (v.status === "en_route") {
         let elapsed = v.segmentElapsedMin + dtSimMin;
@@ -338,7 +470,6 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
           return v;
         }
 
-        // Smooth linear interpolation along current edge
         const fromNode = nodeMap.get(v.routeNodeIds[segIdx]);
         const toNode = nodeMap.get(v.routeNodeIds[segIdx + 1]);
         const ratio = segDur > 0 ? Math.min(1, Math.max(0, elapsed / segDur)) : 0;
@@ -348,7 +479,6 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
           v.lat = fromNode.lat + (toNode.lat - fromNode.lat) * ratio;
         }
 
-        // Recompute remaining ETA across remaining edges
         let remainingMin = Math.max(0, segDur - elapsed);
         for (let i = segIdx + 1; i < v.routeEdgeIds.length; i++) {
           const e = edgeMap.get(v.routeEdgeIds[i]);
@@ -371,7 +501,6 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
           return v;
         }
 
-        // Complete delivery: mark demand served & decrement source depot stock
         const servedDemand = nextDemand.find((d) => d.id === v.targetDemandId);
         if (servedDemand && servedDemand.status !== "served") {
           servedDemand.status = "served";
@@ -414,7 +543,6 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
           severity: "info",
         });
 
-        // Immediately check for next unassigned pending demand point
         const nextPending = nextDemand.find((d) => d.status === "pending");
         if (nextPending) {
           const nextRoute = computeDijkstraRoute(
@@ -422,7 +550,9 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
             scenario.edges,
             v.nodeId,
             nextPending.nodeId,
-            v.speedMultiplier
+            v.speedMultiplier,
+            nextEdgeRisks,
+            v.type
           );
           if (nextRoute && nextRoute.edgeIds.length > 0) {
             nextPending.status = "assigned";
@@ -447,7 +577,7 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
               agent: "ROUTING -> DISPATCH",
               agentColor: "#1ea7ff",
               message: `${v.callsign} re-dispatched to ${nextPending.name} (${nextRoute.totalTimeMin}m).`,
-              reason: "Dijkstra next-highest pending demand",
+              reason: "Risk-aware Dijkstra next-highest pending demand",
               score: nextPending.urgencyScore.toFixed(2),
               severity: "info",
             });
@@ -465,7 +595,6 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
         return v;
       }
 
-      // If idle and a pending demand exists (e.g. after reset), pick it up
       const pending = nextDemand.find((d) => d.status === "pending");
       if (pending) {
         const route = computeDijkstraRoute(
@@ -473,7 +602,9 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
           scenario.edges,
           v.nodeId,
           pending.nodeId,
-          v.speedMultiplier
+          v.speedMultiplier,
+          nextEdgeRisks,
+          v.type
         );
         if (route && route.edgeIds.length > 0) {
           pending.status = "assigned";
@@ -508,6 +639,10 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
       depots: nextDepots,
       demandPoints: nextDemand,
       vehicles: nextVehicles,
+      edgeRisks: nextEdgeRisks,
+      floodedBridgeIds: nextFloodedBridges,
+      reroutesCount: nextReroutesCount,
+      timeLostMin: nextTimeLostMin,
       logs: mergedLogs,
     });
   },
@@ -515,6 +650,18 @@ export const useSwarmStore = create<SwarmState>((set, get) => ({
   toggleMute: () => set((state) => ({ muted: !state.muted })),
   setRightTab: (rightTab) => set({ rightTab }),
   setApprovalModalOpen: (approvalModalOpen) => set({ approvalModalOpen }),
+  setAboutOpen: (aboutOpen) => set({ aboutOpen }),
+  startGuidedDemo: () =>
+    set({
+      guidedDemoActive: true,
+      guidedDemoCaption: "GUIDED DEMO: Selecting Hyderabad Musi River Flood...",
+    }),
+  stopGuidedDemo: () =>
+    set({
+      guidedDemoActive: false,
+      guidedDemoCaption: null,
+    }),
+  setGuidedDemoCaption: (guidedDemoCaption) => set({ guidedDemoCaption }),
   setLastActionNotice: (lastActionNotice) => set({ lastActionNotice }),
   getSelectedZone: () => {
     const { selectedZoneId } = get();

@@ -52,6 +52,9 @@ export function RegionalCommandView() {
   const depots = useSwarmStore((s) => s.depots);
   const demandPoints = useSwarmStore((s) => s.demandPoints);
   const vehicles = useSwarmStore((s) => s.vehicles);
+  const edgeRisks = useSwarmStore((s) => s.edgeRisks);
+  const floodedBridgeIds = useSwarmStore((s) => s.floodedBridgeIds);
+  const reroutesCount = useSwarmStore((s) => s.reroutesCount);
   const logs = useSwarmStore((s) => s.logs);
 
   const selectZoneImmediate = useSwarmStore((s) => s.selectZoneImmediate);
@@ -63,6 +66,7 @@ export function RegionalCommandView() {
   const toggleMute = useSwarmStore((s) => s.toggleMute);
   const setRightTab = useSwarmStore((s) => s.setRightTab);
   const setApprovalModalOpen = useSwarmStore((s) => s.setApprovalModalOpen);
+  const setAboutOpen = useSwarmStore((s) => s.setAboutOpen);
   const setLastActionNotice = useSwarmStore((s) => s.setLastActionNotice);
 
   const zone =
@@ -180,10 +184,20 @@ export function RegionalCommandView() {
           <button
             type="button"
             onClick={resetScenario}
-            aria-label="Reset scenario"
+            aria-label="Reset Scenario"
             className="rounded-[2px] border border-[#00e5ff]/35 bg-[#02060d]/80 px-2.5 py-1 text-[#c8f7ff] hover:border-[#00e5ff] hover:text-[#00e5ff] transition-colors cursor-pointer"
           >
-            RESET
+            RESET SCENARIO
+          </button>
+
+          {/* About / How It Works */}
+          <button
+            type="button"
+            onClick={() => setAboutOpen(true)}
+            aria-label="About and How It Works"
+            className="rounded-[2px] border border-[#00e5ff]/40 bg-[#02060d]/80 px-2.5 py-1 text-[#00e5ff] hover:bg-[#00e5ff]/15 transition-colors cursor-pointer"
+          >
+            ABOUT
           </button>
 
           {/* Scenario Dropdown */}
@@ -305,12 +319,14 @@ export function RegionalCommandView() {
             depots={depots}
             demandPoints={demandPoints}
             vehicles={vehicles}
+            edgeRisks={edgeRisks}
+            simTimeMin={simTimeMin}
           />
 
           {/* Floating Metrics Widget */}
           <div
             aria-label="Swarm performance metrics"
-            className="hud-glass absolute top-12 left-3 z-10 w-[225px] rounded-[4px] p-2.5"
+            className="hud-glass absolute top-12 left-3 z-10 w-[235px] rounded-[4px] p-2.5"
           >
             <div className="flex items-center justify-between">
               <span className="font-display text-[10px] font-bold tracking-widest text-[#00e5ff] uppercase">
@@ -328,9 +344,9 @@ export function RegionalCommandView() {
                 </div>
               </div>
               <div className="rounded-[2px] border border-[#00e5ff]/20 bg-[#02060d]/75 p-1.5">
-                <div className="text-[9px] text-[#c8f7ff]/60">FLEET ACTIVE</div>
-                <div className="font-display text-sm font-bold text-[#00e5ff]">
-                  {enRouteCount + deliveringCount}/{vehicles.length}
+                <div className="text-[9px] text-[#c8f7ff]/60">REROUTES</div>
+                <div className="font-display text-sm font-bold text-[#ffb300]">
+                  {reroutesCount} ({floodedBridgeIds.length} BR)
                 </div>
               </div>
             </div>
@@ -393,15 +409,28 @@ export function RegionalCommandView() {
             <div className="flex gap-1 font-mono text-[10px]" role="tablist">
               {(
                 [
-                  { id: "demand", label: `DEMAND (${demandPoints.length})` },
-                  { id: "fleet", label: `FLEET (${vehicles.length})` },
-                  { id: "inventory", label: `STOCK (${depots.length})` },
+                  {
+                    id: "demand",
+                    label: `DEMAND (${demandPoints.length})`,
+                    aria: "Demand Queue tab",
+                  },
+                  {
+                    id: "fleet",
+                    label: `FLEET (${vehicles.length})`,
+                    aria: "Fleet tab",
+                  },
+                  {
+                    id: "inventory",
+                    label: `STOCK (${depots.length})`,
+                    aria: "Inventory Stock tab",
+                  },
                 ] as const
               ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   role="tab"
+                  aria-label={tab.aria}
                   aria-selected={rightTab === tab.id}
                   onClick={() => setRightTab(tab.id)}
                   className={`rounded-[2px] border px-2 py-0.5 transition-colors cursor-pointer ${
@@ -547,10 +576,15 @@ export function RegionalCommandView() {
         delay={0.18}
         className="shrink-0"
         headerRight={
-          <span className="font-mono text-[10px] text-[#00ff9d]">
-            SITREP [{formatSimClock(simTimeMin)}]: {servedCount}/{demandPoints.length} SERVED •{" "}
-            {enRouteCount} VEHICLES EN ROUTE
-          </span>
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+            <span className="rounded-[2px] border border-[#00e5ff]/30 bg-[#02060d]/80 px-1.5 py-0.5 text-[#c8f7ff]/75">
+              LLM: TEMPLATE FALLBACK
+            </span>
+            <span className="text-[#00ff9d]">
+              SITREP [{formatSimClock(simTimeMin)}]: {servedCount}/{demandPoints.length} SERVED •{" "}
+              {enRouteCount} EN ROUTE
+            </span>
+          </div>
         }
         bodyClassName="px-3.5 py-2"
       >

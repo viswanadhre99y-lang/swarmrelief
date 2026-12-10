@@ -31,6 +31,9 @@ export function GlobeView() {
   const hoveredZoneId = useSwarmStore((s) => s.hoveredZoneId);
   const setHoveredZone = useSwarmStore((s) => s.setHoveredZone);
   const selectZoneAndDeploy = useSwarmStore((s) => s.selectZoneAndDeploy);
+  const setAboutOpen = useSwarmStore((s) => s.setAboutOpen);
+  const startGuidedDemo = useSwarmStore((s) => s.startGuidedDemo);
+  const guidedDemoActive = useSwarmStore((s) => s.guidedDemoActive);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ width: 920, height: 680 });
@@ -108,8 +111,29 @@ export function GlobeView() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 font-mono text-xs">
-          <span className="hidden sm:inline-block rounded-[2px] border border-[#00e5ff]/25 bg-[#02060d]/70 px-2.5 py-1 text-[#c8f7ff]/85">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+          <button
+            type="button"
+            onClick={() => {
+              startGuidedDemo();
+              const hyd = DISASTER_ZONES.find((z) => z.id === "hyderabad") ?? DISASTER_ZONES[0];
+              handleZoneSelect(hyd);
+            }}
+            disabled={Boolean(flyingZoneId) || guidedDemoActive}
+            aria-label="Run Guided Demo"
+            className="rounded-[2px] border border-[#00ff9d]/70 bg-[#00ff9d]/18 px-3 py-1 font-bold tracking-wider text-[#00ff9d] shadow-[0_0_14px_rgba(0,255,157,0.28)] hover:bg-[#00ff9d]/28 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            GUIDED DEMO
+          </button>
+          <button
+            type="button"
+            onClick={() => setAboutOpen(true)}
+            aria-label="About and How It Works"
+            className="rounded-[2px] border border-[#00e5ff]/45 bg-[#02060d]/85 px-3 py-1 font-bold tracking-wider text-[#00e5ff] hover:bg-[#00e5ff]/15 transition-colors cursor-pointer"
+          >
+            ABOUT / HOW IT WORKS
+          </button>
+          <span className="hidden md:inline-block rounded-[2px] border border-[#00e5ff]/25 bg-[#02060d]/70 px-2.5 py-1 text-[#c8f7ff]/85">
             ACTIVE ZONES: {DISASTER_ZONES.length}
           </span>
           <span

@@ -9,6 +9,7 @@ import {
   setWorkerUrl,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { getInterpolatedFloodRing } from "@/lib/floodEngine";
 import {
   DemandRuntime,
   Depot,
@@ -22,6 +23,8 @@ interface RegionalMapProps {
   depots: Depot[];
   demandPoints: DemandRuntime[];
   vehicles: VehicleRuntime[];
+  edgeRisks: Record<string, number>;
+  simTimeMin: number;
 }
 
 function isWebGLSupported(): boolean {
@@ -37,9 +40,6 @@ function isWebGLSupported(): boolean {
   }
 }
 
-/**
- * Generates crisp offscreen HUD icons for MapLibre symbol layers with zero external sprite fetches.
- */
 function registerHudIcons(map: MapLibreMap) {
   const makeIcon = (
     name: string,
@@ -61,7 +61,6 @@ function registerHudIcons(map: MapLibreMap) {
     });
   };
 
-  // Depot: cyan/green diamond warehouse
   makeIcon("icon-depot", 32, (ctx, s) => {
     const c = s / 2;
     ctx.beginPath();
@@ -79,7 +78,6 @@ function registerHudIcons(map: MapLibreMap) {
     ctx.fillRect(c - 3, c - 3, 6, 6);
   });
 
-  // Hospital: red circle + medical cross
   makeIcon("icon-hospital", 30, (ctx, s) => {
     const c = s / 2;
     ctx.beginPath();
@@ -94,7 +92,6 @@ function registerHudIcons(map: MapLibreMap) {
     ctx.fillRect(c - 6, c - 2, 12, 4);
   });
 
-  // Shelter: amber triangle
   makeIcon("icon-shelter", 30, (ctx, s) => {
     const c = s / 2;
     ctx.beginPath();
@@ -109,7 +106,6 @@ function registerHudIcons(map: MapLibreMap) {
     ctx.stroke();
   });
 
-  // Village: cyan hex/circle
   makeIcon("icon-village", 28, (ctx, s) => {
     const c = s / 2;
     ctx.beginPath();
@@ -121,7 +117,6 @@ function registerHudIcons(map: MapLibreMap) {
     ctx.stroke();
   });
 
-  // Served demand point: bright green check node
   makeIcon("icon-served", 28, (ctx, s) => {
     const c = s / 2;
     ctx.beginPath();
@@ -140,7 +135,6 @@ function registerHudIcons(map: MapLibreMap) {
     ctx.stroke();
   });
 
-  // Truck vehicle icon
   makeIcon("icon-truck", 28, (ctx, s) => {
     ctx.fillStyle = "#02060d";
     ctx.strokeStyle = "#00e5ff";
@@ -151,7 +145,6 @@ function registerHudIcons(map: MapLibreMap) {
     ctx.fillRect(s - 10, 9, 4, s - 18);
   });
 
-  // 4x4 vehicle icon
   makeIcon("icon-4x4", 28, (ctx, s) => {
     const c = s / 2;
     ctx.beginPath();
@@ -165,7 +158,6 @@ function registerHudIcons(map: MapLibreMap) {
     ctx.fillRect(c - 3, c - 3, 6, 6);
   });
 
-  // Boat vehicle icon
   makeIcon("icon-boat", 28, (ctx, s) => {
     const c = s / 2;
     ctx.beginPath();
@@ -183,7 +175,10 @@ function registerHudIcons(map: MapLibreMap) {
   });
 }
 
-function buildRoadsGeoJSON(scenario: ScenarioData) {
+function buildRoadsGeoJSON(
+  scenario: ScenarioData,
+  edgeRisks: Record<string, number>
+) {
   const nodeMap = new Map<string, ScenarioNode>(
     scenario.nodes.map((n) => [n.id, n])
   );
@@ -209,10 +204,28 @@ function buildRoadsGeoJSON(scenario: ScenarioData) {
             roadClass: edge.roadClass,
             floodProne: edge.floodProne,
             isBridge: edge.isBridgeOrUnderpass,
+            risk: edgeRisks[edge.id] ?? 0.05,
           },
         };
       })
       .filter((f): f is NonNullable<typeof f> => f !== null),
+  };
+}
+
+function buildFloodGeoJSON(scenario: ScenarioData, simTimeMin: number) {
+  const ring = getInterpolatedFloodRing(scenario, simTimeMin);
+  return {
+    type: "FeatureCollection" as const,
+    features: [
+      {
+        type: "Feature" as const,
+        geometry: {
+          type: "Polygon" as const,
+          coordinates: [ring],
+        },
+        properties: { simTimeMin },
+      },
+    ],
   };
 }
 
@@ -321,17 +334,21 @@ export function RegionalMap({
   depots,
   demandPoints,
   vehicles,
+  edgeRisks,
+  simTimeMin,
 }: RegionalMapProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const mapReadyRef = useRef(false);
   const staticMarkersRef = useRef<Marker[]>([]);
-  const vehicleMarkersRef = useRef<globalThis.Map<string, Marker>>(new globalThis.Map());
+  const vehicleMarkersRef = useRef<globalThis.Map<string, Marker>>(
+    new globalThis.Map()
+  );
 
   const [webglReady] = useState<boolean>(() => isWebGLSupported());
-  const [tileMode, setTileMode] = useState<"CHECKING" | "OSM DARK" | "GRID FALLBACK">(
-    "CHECKING"
-  );
+  const [tileMode, setTileMode] = useState<
+    "CHECKING" | "OSM DARK" | "DEGRADED MODE (GRID)"
+  >("CHECKING");
 
   const bridges = useMemo(() => {
     const nodeMap = new Map(scenario.nodes.map((n) => [n.id, n]));
@@ -351,13 +368,13 @@ export function RegionalMap({
       .filter((b): b is NonNullable<typeof b> => b !== null);
   }, [scenario]);
 
-  // Initialize MapLibre instance per scenario
   useEffect(() => {
     const container = mapContainerRef.current;
     if (!container || !webglReady) return;
 
     setWorkerUrl("/maplibre-gl-worker.mjs");
     let cancelled = false;
+    let dashTimer: number | null = null;
     mapReadyRef.current = false;
 
     const map = new MapLibreMap({
@@ -365,9 +382,13 @@ export function RegionalMap({
       style: {
         version: 8,
         sources: {
+          flood: {
+            type: "geojson",
+            data: buildFloodGeoJSON(scenario, simTimeMin),
+          },
           roads: {
             type: "geojson",
-            data: buildRoadsGeoJSON(scenario),
+            data: buildRoadsGeoJSON(scenario, edgeRisks),
           },
           routes: {
             type: "geojson",
@@ -393,41 +414,56 @@ export function RegionalMap({
             paint: { "background-color": "#020814" },
           },
           {
-            id: "roads-dry",
-            type: "line",
-            source: "roads",
-            filter: ["==", ["get", "floodProne"], false],
+            id: "flood-fill",
+            type: "fill",
+            source: "flood",
             paint: {
-              "line-color": "#1ea7ff",
-              "line-opacity": 0.34,
-              "line-width": 1.6,
+              "fill-color": "#1ea7ff",
+              "fill-opacity": 0.24,
             },
           },
           {
-            id: "roads-flood-prone",
+            id: "flood-outline",
             type: "line",
-            source: "roads",
-            filter: [
-              "all",
-              ["==", ["get", "floodProne"], true],
-              ["==", ["get", "isBridge"], false],
-            ],
+            source: "flood",
             paint: {
-              "line-color": "#ffb300",
-              "line-opacity": 0.62,
-              "line-width": 2,
-              "line-dasharray": [2, 1.5],
+              "line-color": "#00e5ff",
+              "line-opacity": 0.65,
+              "line-width": 1.8,
             },
           },
           {
-            id: "roads-bridges",
+            id: "roads-risk-heat",
             type: "line",
             source: "roads",
-            filter: ["==", ["get", "isBridge"], true],
             paint: {
-              "line-color": "#ff3d3d",
-              "line-opacity": 0.9,
-              "line-width": 4.2,
+              "line-color": [
+                "interpolate",
+                ["linear"],
+                ["get", "risk"],
+                0.0,
+                "#1ea7ff",
+                0.5,
+                "#ffb300",
+                0.8,
+                "#ff3d3d",
+              ],
+              "line-opacity": [
+                "case",
+                [">", ["get", "risk"], 0.8],
+                0.92,
+                [">", ["get", "risk"], 0.45],
+                0.78,
+                0.34,
+              ],
+              "line-width": [
+                "case",
+                ["==", ["get", "isBridge"], true],
+                4.4,
+                [">", ["get", "risk"], 0.5],
+                2.4,
+                1.6,
+              ],
             },
           },
           {
@@ -436,9 +472,9 @@ export function RegionalMap({
             source: "routes",
             paint: {
               "line-color": "#00e5ff",
-              "line-opacity": 0.85,
-              "line-width": 2.6,
-              "line-dasharray": [3, 2],
+              "line-opacity": 0.9,
+              "line-width": 2.8,
+              "line-dasharray": [2.5, 2],
             },
           },
         ],
@@ -496,7 +532,30 @@ export function RegionalMap({
 
       mapReadyRef.current = true;
 
-      // Static HUD labels for Depots, Bridges, and Demand Points
+      // Step 7: Animated dashed cyan route pulse
+      const dashSeq = [
+        [0, 4, 3],
+        [0.5, 4, 2.5],
+        [1, 4, 2],
+        [1.5, 4, 1.5],
+        [2, 4, 1],
+        [2.5, 4, 0.5],
+        [3, 4, 0],
+        [0, 0.5, 3, 3.5],
+        [0, 1, 3, 3],
+        [0, 1.5, 3, 2.5],
+        [0, 2, 3, 2],
+        [0, 2.5, 3, 1.5],
+        [0, 3, 3, 1],
+        [0, 3.5, 3, 0.5],
+      ];
+      let dashStep = 0;
+      dashTimer = window.setInterval(() => {
+        if (cancelled || !map.getLayer("active-routes")) return;
+        dashStep = (dashStep + 1) % dashSeq.length;
+        map.setPaintProperty("active-routes", "line-dasharray", dashSeq[dashStep]);
+      }, 90);
+
       const createdMarkers: Marker[] = [];
 
       for (const d of depots) {
@@ -549,7 +608,6 @@ export function RegionalMap({
 
       staticMarkersRef.current = createdMarkers;
 
-      // Moving vehicle callsign markers
       const vMap = new globalThis.Map<string, Marker>();
       for (const v of vehicles) {
         const el = createLabelElement(
@@ -565,17 +623,21 @@ export function RegionalMap({
       }
       vehicleMarkersRef.current = vMap;
 
-      // Gently probe OSM dark raster layer with clean fallback
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        setTileMode("DEGRADED MODE (GRID)");
+        return;
+      }
+
       try {
         const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 2000);
+        const timer = window.setTimeout(() => controller.abort(), 1800);
         const res = await fetch("https://tile.openstreetmap.org/0/0/0.png", {
           signal: controller.signal,
           mode: "cors",
         });
         window.clearTimeout(timer);
         if (!res.ok || cancelled) {
-          setTileMode("GRID FALLBACK");
+          setTileMode("DEGRADED MODE (GRID)");
           return;
         }
         if (!map.getSource("osm-dark")) {
@@ -598,17 +660,18 @@ export function RegionalMap({
                 "raster-hue-rotate": 185,
               },
             },
-            "roads-dry"
+            "flood-fill"
           );
           setTileMode("OSM DARK");
         }
       } catch {
-        if (!cancelled) setTileMode("GRID FALLBACK");
+        if (!cancelled) setTileMode("DEGRADED MODE (GRID)");
       }
     });
 
     return () => {
       cancelled = true;
+      if (dashTimer !== null) window.clearInterval(dashTimer);
       mapReadyRef.current = false;
       staticMarkersRef.current.forEach((m) => m.remove());
       staticMarkersRef.current = [];
@@ -620,25 +683,26 @@ export function RegionalMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [webglReady, scenario.id]);
 
-  // Smoothly update live vehicle positions, routes, and demand point statuses
+  // Live updates for vehicles, routes, demand status, flood polygon, and road risk heat
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReadyRef.current) return;
 
-    const vehiclesSrc = map.getSource("vehicles") as GeoJSONSource | undefined;
-    if (vehiclesSrc) {
-      vehiclesSrc.setData(buildVehiclesGeoJSON(vehicles));
-    }
-
-    const routesSrc = map.getSource("routes") as GeoJSONSource | undefined;
-    if (routesSrc) {
-      routesSrc.setData(buildRoutesGeoJSON(vehicles));
-    }
-
-    const demandsSrc = map.getSource("demands") as GeoJSONSource | undefined;
-    if (demandsSrc) {
-      demandsSrc.setData(buildDemandGeoJSON(demandPoints));
-    }
+    (map.getSource("flood") as GeoJSONSource | undefined)?.setData(
+      buildFloodGeoJSON(scenario, simTimeMin)
+    );
+    (map.getSource("roads") as GeoJSONSource | undefined)?.setData(
+      buildRoadsGeoJSON(scenario, edgeRisks)
+    );
+    (map.getSource("vehicles") as GeoJSONSource | undefined)?.setData(
+      buildVehiclesGeoJSON(vehicles)
+    );
+    (map.getSource("routes") as GeoJSONSource | undefined)?.setData(
+      buildRoutesGeoJSON(vehicles)
+    );
+    (map.getSource("demands") as GeoJSONSource | undefined)?.setData(
+      buildDemandGeoJSON(demandPoints)
+    );
 
     for (const v of vehicles) {
       const marker = vehicleMarkersRef.current.get(v.id);
@@ -646,7 +710,7 @@ export function RegionalMap({
         marker.setLngLat([v.lng, v.lat]);
       }
     }
-  }, [vehicles, demandPoints]);
+  }, [scenario, vehicles, demandPoints, edgeRisks, simTimeMin]);
 
   if (!webglReady) {
     return (
@@ -654,10 +718,7 @@ export function RegionalMap({
         <p className="font-mono text-xs tracking-widest text-[#00e5ff] uppercase">
           REGIONAL TACTICAL MAP — {scenario.name.toUpperCase()}
         </p>
-        <p className="mt-2 font-mono text-xs text-[#c8f7ff]/75">
-          {scenario.nodes.length} Nodes • {scenario.edges.length} Edges •{" "}
-          {vehicles.length} Vehicles Active
-        </p>
+        <p className="mt-2 font-mono text-xs text-[#ffb300]">DEGRADED MODE (GRID)</p>
       </div>
     );
   }
@@ -670,15 +731,14 @@ export function RegionalMap({
         aria-label={`Regional tactical map for ${scenario.name}`}
       />
 
-      {/* Top-Left Telemetry & Tile Status */}
       <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2">
         <span className="rounded-[2px] border border-[#00e5ff]/35 bg-[#02060d]/85 px-2.5 py-1 font-mono text-[11px] text-[#00e5ff]">
           {scenario.center[1].toFixed(4)}, {scenario.center[0].toFixed(4)}
         </span>
         <span
           className={`rounded-[2px] border px-2 py-1 font-mono text-[10px] tracking-wider ${
-            tileMode === "GRID FALLBACK"
-              ? "border-[#ffb300]/45 bg-[#02060d]/85 text-[#ffb300]"
+            tileMode === "DEGRADED MODE (GRID)"
+              ? "border-[#ffb300]/55 bg-[#02060d]/90 text-[#ffb300]"
               : "border-[#00ff9d]/40 bg-[#02060d]/85 text-[#00ff9d]"
           }`}
         >
@@ -689,16 +749,15 @@ export function RegionalMap({
         </span>
       </div>
 
-      {/* Bottom-Left Map Legend */}
       <div className="pointer-events-none absolute bottom-3 left-3 z-10 hidden sm:flex flex-wrap items-center gap-3 rounded-[3px] border border-[#00e5ff]/25 bg-[#02060d]/85 px-2.5 py-1.5 font-mono text-[10px] text-[#c8f7ff]/85">
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 rotate-45 bg-[#00ff9d]" /> Depot (3)
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#ff3d3d]" /> Hospital / Bridge
+          <span className="h-2 w-2 rounded-full bg-[#ff3d3d]" /> Risk &gt;0.80 / Bridge
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#ffb300]" /> Shelter / Flood-Prone
+          <span className="h-2 w-2 rounded-full bg-[#ffb300]" /> Risk 0.50–0.80
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-0.5 w-3 bg-[#00e5ff]" /> Active Route
